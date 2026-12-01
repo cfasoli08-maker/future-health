@@ -292,7 +292,7 @@
       "id": "fortnight-review",
       "ask": "Your sugar and pressure review. We use the readings you already log.",
       "opened": "2026-10-28",
-      "readout": "2026-11-24",
+      "readout": "2026-12-08",
       "status": "running",
       "readoutSpec": {
         "responder": true,
@@ -301,21 +301,21 @@
       "lastResult": [
         {
           "outcome": "sugar",
-          "status": "hold",
-          "reason": "No new sugar change this time, because we just changed your magnesium. One change at a time keeps you safe.",
-          "trigger": "Your morning sugar averaged 9.8 over 5 saved mornings, compared with 4 to 7.",
-          "change": null,
-          "on": "2026-11-10",
-          "nextReview": "2026-11-24"
+          "status": "change",
+          "reason": "Distinct logged days and their next mornings point to this meal swap.",
+          "trigger": "Your morning sugar averaged 9.8 over 7 saved mornings, compared with 4 to 7.",
+          "change": "Swap pasta for eggs, cheese, meat or green vegetables. Keep a full meal.",
+          "on": "2026-11-24",
+          "nextReview": "2026-12-08"
         },
         {
           "outcome": "pressure",
           "status": "hold",
-          "reason": "Nothing changes for your pressure this time either.",
+          "reason": "Fewer than five days had a top number over 130. Keep your current plan.",
           "trigger": "Your top pressure number was over 130 on 4 of seven days.",
           "change": null,
-          "on": "2026-11-10",
-          "nextReview": "2026-11-24"
+          "on": "2026-11-24",
+          "nextReview": "2026-12-08"
         }
       ]
     },
@@ -373,6 +373,35 @@
               "value": 19
             },
             "lag": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "creatine-5g",
+      "opened": "2026-12-01",
+      "readout": "2026-12-15",
+      "variable": "creatine",
+      "change": "Creatine 20g a day down to 5g a day, 1 scoop",
+      "why": "Christopher, 1 Dec 2026. 20g is a loading dose; her stools turned watery and accidents rose from about 1 Nov.",
+      "success": "Accidents per logged day and the average stool type are lower than in the 14 days before (17 Nov to 30 Nov). Say how many days she logged.",
+      "status": "running",
+      "readoutSpec": {
+        "days": 14,
+        "checks": [
+          {
+            "series": "bowelAccidents",
+            "called": "Days with accidents",
+            "rule": "beforeAfter",
+            "pivot": "2026-12-01",
+            "minDays": 3
+          },
+          {
+            "series": "bowelType",
+            "called": "Mean stool type",
+            "rule": "beforeAfter",
+            "pivot": "2026-12-01",
+            "minDays": 3
           }
         ]
       }
@@ -630,7 +659,7 @@
     "SUPP_GREEN": [
       "Alpha Lipoic Acid",
       "Florastor",
-      "Magnesium Glycinate (200mg every second night, restarted 25 Sep)",
+      "Magnesium Glycinate (200mg every night since 24 Nov 2026, Christopher's decision)",
       "Vitamin D3",
       "Vitamin K2 MK-7",
       "Vitamin C",
@@ -767,7 +796,7 @@
     "Do NOT re-open acetaminophen load. Closed Aug 20, negative, arithmetic error.",
     "python is not on PATH in git-bash on this machine. node is. Use node for the analysis.",
     "The local clone can sit behind origin/main while its working index.html already matches live, because a prior session curl'd the live file. Run git status -sb before you commit.",
-    "MAGNESIUM: her dose is 200mg every SECOND night. Check the RUN, not the night. Four nights in a row is a different exposure from one night. Cross every supplement against gut days at lag 0, lag 1 and lag 2, and as a run length.",
+    "MAGNESIUM: her dose is 200mg every night (Christopher, 24 Nov 2026; never say every second night). Check the RUN, not the night. Four nights in a row is a different exposure from one night. Cross every supplement against gut days at lag 0, lag 1 and lag 2, and as a run length.",
     "NEVER let the app stop her recording what actually happened. The Tylenol boxes did it, the sauerkraut tile did it, and the magnesium skip night nearly did it. An interface that argues with the patient produces a record that lies. Tell her the rule, then let her log the truth.",
     "A BLANK IS NOT A ZERO. A day she did not tick her supplements is unknown, not empty. Comparing against those days makes every daily supplement look like a cause, because the comparison group is really days she did not open the app. The day table enforces this per variable. Never do this analysis by eye.",
     "ONE INSTRUCTION, ONE SOURCE. An instruction written in two places will eventually contradict itself, and she follows the TILE, not the card, because the tile is where she taps. Drive both from one switch or do not write it twice.",
@@ -904,7 +933,9 @@
       "Vitamin C",
       "Sauerkraut",
       "Magnesium glycinate",
-      "Creatine"
+      "Creatine",
+      "NMN Surge",
+      "Protein shake"
     ],
     "held": [],
     "red": [
@@ -919,7 +950,7 @@
       "Collagen-Biotin",
       "Psyllium"
     ],
-    "reviewedOn": "2026-11-02",
+    "reviewedOn": "2026-11-24",
     "restored": [
       {
         "name": "Magnesium glycinate",
@@ -988,10 +1019,10 @@
       },
       "Alpha lipoic acid": {
         "say": "Alpha Lipoic Acid",
-        "dose": "600mg every day, 30 minutes before breakfast",
+        "dose": "3 capsules of 200 mg DL-ALA, 600 mg, 30 minutes before breakfast",
         "doses": [
           "600mg",
-          "100mg"
+          "200mg"
         ],
         "aliases": [
           "alpha lipoic"
@@ -1045,7 +1076,7 @@
       },
       "Magnesium glycinate": {
         "say": "Magnesium Glycinate",
-        "dose": "200mg every second night",
+        "dose": "200mg every night",
         "doses": [
           "200mg"
         ],
@@ -1063,24 +1094,33 @@
             "on": "2026-11-02",
             "dose": "200mg every second night",
             "why": "An accident was logged."
+          },
+          {
+            "on": "2026-11-24",
+            "dose": "200mg every night",
+            "why": "Christopher's decision, 24 Nov 2026: Valerie reports nightly magnesium helps her sleep. This ends the every-second-night hold."
           }
         ],
         "why": "Supports sleep and your pressure plan."
       },
       "Creatine": {
         "say": "Creatine",
-        "dose": "20g a day, 10g with breakfast and 10g with supper",
+        "dose": "5g a day, 1 scoop, with breakfast",
         "doses": [
-          "20g",
-          "10g",
           "5g"
         ],
         "aliases": [
           "creatine"
         ],
         "since": "2026-10-05",
-        "changed": "2026-10-25 to 20g",
-        "why": "Helps hold the muscle in your arms and legs."
+        "changed": "2026-12-01 to 5g (Christopher, 1 Dec 2026: drop to 1 scoop a day or 5 grams, a 14-day test)",
+        "why": "Helps hold the muscle in your arms and legs.",
+        "shakeDay": "On a protein shake day the shake holds her 5g of creatine, 1 scoop, and that counts as the day's creatine. Never a second scoop.",
+        "test": {
+          "opened": "2026-12-01",
+          "readout": "2026-12-15",
+          "reads": "accidents per logged day and stool type, against the 14 days before (17 Nov to 30 Nov)"
+        }
       },
       "Ibuprofen": {
         "say": "Ibuprofen",
@@ -1221,6 +1261,35 @@
         ],
         "dose": "650mg per pill",
         "why": "Your as-needed pain relief. Log it in the Tylenol boxes when you take it."
+      },
+      "NMN Surge": {
+        "say": "NMN Surge",
+        "dose": "2 x 150mg (300mg) every morning",
+        "doses": [
+          "150mg",
+          "300mg"
+        ],
+        "aliases": [
+          "nmn"
+        ],
+        "since": "2026-11-24",
+        "why": "Christopher's decision, 24 Nov 2026: she already takes it; low risk, a small possible help for insulin and muscle."
+      },
+      "Protein shake": {
+        "say": "Protein shake",
+        "dose": "About 4 times a week: 2 scoops whey isolate (27g protein), 1 scoop marine collagen (10g), 1 scoop creatine (5g), sea salt, and 1 BioSteel sugar-free hydration (7g) while it lasts",
+        "doses": [
+          "27g",
+          "10g",
+          "5g",
+          "7g"
+        ],
+        "aliases": [
+          "protein shake"
+        ],
+        "since": "2026-11-24",
+        "daysPerWeek": 4,
+        "why": "Protein for her muscle. A shake day counts as that day's creatine (the shake holds the 5g)."
       }
     },
     "loggingOnly": [
@@ -1234,11 +1303,12 @@
         "why": "Your as-needed pain relief. Log it in the Tylenol boxes when you take it."
       }
     ],
-    "labsRequest": "Fasting insulin, C-peptide, fructosamine, A1c, serum C4, cystatin C, creatinine, serum magnesium, electrolytes, lipids, vitamin D, fecal elastase. Ask for a heart rate nerve test, a stomach emptying scan and a home sleep test. Never mention peptides.",
+    "labsRequest": "Fasting insulin, C-peptide, fructosamine, A1c, serum C4, cystatin C, creatinine, serum magnesium, electrolytes, lipids, vitamin D, fecal elastase. Ask for a heart rate nerve test, a stomach emptying scan and a home sleep test. Tell the doctor every peptide she takes, with dates.",
     "meals": {
-      "rule": "Protein first with low carbohydrate. Keep full meals. Swap foods, never eat less. Eating too little raised her morning sugar in August.",
+      "rule": "Protein at every meal, about 25 to 30 g. No bread, pasta, rice, potatoes, sweets or wine. Fill the plate with meat, fish, eggs, cheese and green vegetables. Full meals, never less food.",
       "evidence": "underfeeding-fasting",
-      "reviewEveryDays": 14
+      "reviewEveryDays": 14,
+      "proteinTargetGrams": 80
     },
     "foodAllowed": [
       {
@@ -1269,9 +1339,16 @@
         "ladder": [
           "Check magnesium, ALA and sweet-swap adherence; fix gaps.",
           "Use meal scores paired with next mornings to choose one full-meal swap.",
-          "A ten-minute walk after supper.",
+          "A 10-minute walk after supper is queued. Propose it at the first Monday review on or after 8 Dec. Do not start it now.",
           "A next lever from labs needs Christopher's decision."
-        ]
+        ],
+        "queuedWalk": {
+          "minutes": 10,
+          "after": "supper",
+          "status": "queued",
+          "proposeOnOrAfter": "2026-12-08",
+          "reviewDay": "Monday"
+        }
       },
       "pressure": {
         "topAbove": 130,
@@ -1295,16 +1372,22 @@
       "minimumDays": 4,
       "adherenceDays": 6,
       "mealPairs": "Count distinct food-day and next-morning pairs. Every swap, including step 0, needs at least three pairs per group and the non-protein next-morning average strictly higher than protein-led. If insufficient at two reviews, move to the walk after supper. Name an actually logged carb in a swap.",
-      "safetyStop": "Only an active step can stop. Step 0 is the approved base plan: magnesium, ALA and the sweet swap as written; no low reading (pressure or sugar) ever undoes it; a low gives a hold naming the reading. A pressure-ladder step of 1 or higher stops on two or more distinct readings with bottom 55 or lower, or any top under 105, saved since that step began. One low reading gives a hold naming it. Sugar under 4 after a step of 1 or higher stops that step. With no active step, a sugar under 4 is named in a hold and no step is added; pressure lows alone do not hold the first review. Baseline observed reading IDs before a step; check unseen readingId (or timestamp plus field) even if dated earlier, once only. Restore the previous saved plan and ladder step on a stop. Save decision and announcement together."
+      "safetyStop": "Only an active step can stop. Step 0 is the approved base plan: magnesium, ALA and the sweet swap as written; no low reading (pressure or sugar) ever undoes it; a low gives a hold naming the reading. A pressure-ladder step of 1 or higher stops on two or more distinct readings with bottom 55 or lower, or any top under 105, saved since that step began. One low reading gives a hold naming it. Sugar under 4 after a step of 1 or higher stops that step. With no active step, a sugar under 4 is named in a hold and no step is added; pressure lows alone do not hold the first review. Baseline observed reading IDs before a step; check unseen readingId (or timestamp plus field) even if dated earlier, once only. Restore the previous saved plan and ladder step on a stop. Save decision and announcement together.",
+      "days": [
+        "Monday",
+        "Thursday"
+      ],
+      "minGapDays": 7,
+      "noChangeReason": "If no change is made, write one line to say why."
     },
     "gutSafety": {
       "movementsAtLeast": 4,
       "consecutiveDays": 2,
       "anyAccident": true,
-      "action": "Magnesium glycinate 200mg every second night, recorded as a dated change and delivered as a tile.",
+      "action": "Magnesium glycinate steps back one level on Christopher's ramp, recorded as a dated change and delivered as a tile. Never below 200mg every night (his decision, 24 Nov 2026).",
       "recheckDays": 14
     },
-    "revision": 1
+    "revision": 2
   },
   "labs": {
     "status": "NONE IN THE RECORD. 177 days on protocol and not one blood test in this file.",
@@ -1353,9 +1436,9 @@
   },
   "responder": {
     "firstReview": "2026-11-10",
-    "nextReview": "2026-11-24",
+    "nextReview": "2026-12-08",
     "everyDays": 14,
-    "sugarStep": 0,
+    "sugarStep": 2,
     "pressureStep": 0,
     "history": [
       {
@@ -1375,6 +1458,24 @@
         "change": null,
         "on": "2026-11-10",
         "nextReview": "2026-11-24"
+      },
+      {
+        "outcome": "sugar",
+        "status": "change",
+        "reason": "Distinct logged days and their next mornings point to this meal swap.",
+        "trigger": "Your morning sugar averaged 9.8 over 7 saved mornings, compared with 4 to 7.",
+        "change": "Swap pasta for eggs, cheese, meat or green vegetables. Keep a full meal.",
+        "on": "2026-11-24",
+        "nextReview": "2026-12-08"
+      },
+      {
+        "outcome": "pressure",
+        "status": "hold",
+        "reason": "Fewer than five days had a top number over 130. Keep your current plan.",
+        "trigger": "Your top pressure number was over 130 on 4 of seven days.",
+        "change": null,
+        "on": "2026-11-24",
+        "nextReview": "2026-12-08"
       }
     ],
     "gutSeen": [
@@ -1418,9 +1519,23 @@
       "[\"2026-11-20\",1,null,1]",
       "[\"2026-11-21\",null,null,null]",
       "[\"2026-11-21\",1,null,1]",
-      "[\"2026-11-22\",0,null,1]"
+      "[\"2026-11-22\",0,null,1]",
+      "[\"2026-11-22\",0,null,2]",
+      "[\"2026-11-23\",null,null,null]",
+      "[\"2026-11-23\",1,null,1]",
+      "[\"2026-11-24\",null,null,null]",
+      "[\"2026-11-24\",1,null,1]",
+      "[\"2026-11-25\",1,null,3]",
+      "[\"2026-11-25\",2,null,4]",
+      "[\"2026-11-26\",null,null,null]",
+      "[\"2026-11-26\",1,null,1]",
+      "[\"2026-11-27\",1,null,1]",
+      "[\"2026-11-28\",0,null,1]",
+      "[\"2026-11-29\",null,null,null]",
+      "[\"2026-11-29\",0,null,0]",
+      "[\"2026-11-30\",null,null,null]"
     ],
-    "gutCheckedThrough": "2026-11-21",
+    "gutCheckedThrough": "2026-11-29",
     "outbox": [
       {
         "id": "ask:2026-07-20T17%3A58%3A57.609Z%7CBeet%20chips",
@@ -1630,6 +1745,22 @@
           ],
           "on": "2026-11-24"
         }
+      },
+      {
+        "id": "review:2026-11-24:sugar",
+        "title": "Your sugar review: one change",
+        "body": "Your morning sugar averaged 9.8 over 7 saved mornings, compared with 4 to 7. Swap pasta for eggs, cheese, meat or green vegetables. Keep a full meal. Distinct logged days and their next mornings point to this meal swap. Your next review is Tuesday, December 8."
+      },
+      {
+        "id": "review:2026-11-24:pressure",
+        "title": "Your pressure review: no change this time",
+        "body": "Your top pressure number was over 130 on 4 of seven days. Fewer than five days had a top number over 130. Keep your current plan. Your next review is Tuesday, December 8."
+      },
+      {
+        "id": "ask-review:2026-11-22T05%3A31%3A08.367Z%7CASK%3A%20Can%20I%20begin%20NMN%20Surge%20in%20the%20morning%3F%20150%0AMg.:2026-11-24",
+        "title": "You asked about Can I begin: your review",
+        "body": "Yes, keep taking it. The dose from your plan is 2 x 150mg (300mg) every morning. Christopher's decision, 24 Nov 2026: she already takes it; low risk, a small possible help for insulin and muscle.\n<!-- fh-ask:2026-11-22T05%3A31%3A08.367Z%7CASK%3A%20Can%20I%20begin%20NMN%20Surge%20in%20the%20morning%3F%20150%0AMg. -->",
+        "answerFor": "ask:2026-11-22T05%3A31%3A08.367Z%7CASK%3A%20Can%20I%20begin%20NMN%20Surge%20in%20the%20morning%3F%20150%0AMg."
       }
     ],
     "gutReview": {
@@ -1642,8 +1773,22 @@
         "accidentDays": 9
       }
     },
-    "activePlan": {},
-    "steps": [],
+    "activePlan": {
+      "sugar": {
+        "instruction": "Swap pasta for eggs, cheese, meat or green vegetables. Keep a full meal.",
+        "on": "2026-11-24",
+        "step": 1
+      }
+    },
+    "steps": [
+      {
+        "outcome": "sugar",
+        "on": "2026-11-24",
+        "step": 1,
+        "instruction": "Swap pasta for eggs, cheese, meat or green vegetables. Keep a full meal.",
+        "before": {}
+      }
+    ],
     "safetyObserved": [
       "glucose:2026-07-13T19:26:35.990Z",
       "glucose:2026-07-14T04:45:56.329Z",
@@ -2107,9 +2252,61 @@
       "bp:e6f3d57e-c596-44d3-9b4d-59a818bc6592",
       "bp:055f6291-dca5-4643-9385-a0b160bfa3c7",
       "glucose:c30dc7b6-c77f-4ca9-8df2-e5efb2d20199",
-      "bp:46dea005-c24c-464a-9853-7574d6ab066e"
+      "bp:46dea005-c24c-464a-9853-7574d6ab066e",
+      "glucose:828f7b05-29cb-428f-8eda-023e98cc1bf0",
+      "bp:6d3c6d45-db37-4684-a798-5729bc51af10",
+      "glucose:707b8219-7448-461d-af57-5f6e7cf8598a",
+      "glucose:9774e06f-6c2d-4b12-b25a-fe15f20dbe86",
+      "bp:0414fc00-2949-41c8-ae09-c5414369a8f8",
+      "bp:e21999aa-920b-4421-bd1c-46f61e4f8ef3",
+      "glucose:f296cdfa-6532-482f-b602-68a7a7065d80",
+      "glucose:db9cf0c7-5527-42fb-98fc-d00bf76006c1",
+      "bp:44c749d0-7b56-4f44-8512-265854d2aed4",
+      "bp:9776f541-ebcd-47fb-a788-59181acc29b4",
+      "glucose:14066d4d-bf24-429c-b754-e41057070b55",
+      "bp:1a9d96de-0b7c-49b3-93b3-d15666efc935",
+      "glucose:4f3aace7-bceb-4e64-9cda-b265d41ecf5f",
+      "bp:70a1689f-fecf-4271-abe0-1624db04d602",
+      "glucose:634fb2e8-2c6f-4632-aa76-8bcc2ad32497",
+      "glucose:0e216ea2-8394-4bf8-9f96-9a63a389cc71",
+      "bp:6c8a7f38-67e8-4377-a774-7abe42bbe69e",
+      "bp:2980297f-7182-410d-a4f1-173d2f83c05a",
+      "glucose:fab0b20a-b825-4ca0-bc91-4185980a7bbe",
+      "glucose:4dd99c19-7597-4aa2-9903-3d2def90c4ba",
+      "bp:7a2f90eb-f08e-446f-84bf-6dd7302a9d11",
+      "bp:d5a78860-4d72-4848-b097-ab213568a69c",
+      "glucose:463f8ee9-268a-43b7-854d-3fffc8c55cba",
+      "glucose:191ed5f7-5aff-4ae1-b76f-d3629634ae38",
+      "bp:6080e4c0-d1b9-4e4f-92c3-ad1dd12b0b40",
+      "glucose:d763a814-a335-4ee4-a5a6-1e38f7e39d64",
+      "glucose:d82f0702-71f0-4bc5-a8b0-58c908788aee",
+      "bp:8d802ced-9ae5-49ff-8dd7-f3dadbdb95b5",
+      "glucose:b87103ae-402e-4433-82b6-66c7a83e27bd",
+      "glucose:44bfbf3a-32df-4624-b67a-a2d9506a0666",
+      "bp:63bfaa27-132f-42a9-aeba-0fdbb30dc821",
+      "bp:21404a7d-b7e1-435a-b686-357836220d92",
+      "glucose:c8591e2a-cbd1-4327-94b4-f69412006267",
+      "bp:32450727-8e82-4b25-96d4-d3a47c4b5160",
+      "glucose:9a69c20c-451b-4dbc-9a21-72efc84753d1",
+      "glucose:7a821a91-d8e3-4920-849c-d8c86d7eb9da",
+      "bp:c7d00e5a-a5f6-404a-b6f2-cc4c5d93547b",
+      "bp:57b489c3-f2c1-435e-ba37-3b342955ff61",
+      "glucose:9f009e5f-0f93-4760-9092-44af5bc2303d",
+      "glucose:63f161d8-db0a-4306-80b1-ca9327903b18",
+      "bp:bf1be487-4931-4c47-a793-df3273dd025e",
+      "bp:5ebaffa4-4b69-406d-9d41-da7e159b02fe",
+      "glucose:138c47fe-0f40-4115-8bc2-e18f39e139fc",
+      "glucose:9e23c2ca-5502-49f3-88f6-6fb56a93d48d",
+      "bp:7b13b625-5c10-4ceb-97b7-913d1adb0264",
+      "bp:ac69a350-369e-42e3-82b6-297f3b98b6cf",
+      "glucose:273a8cce-02b3-4027-a649-65af5cb0e3f3",
+      "bp:55b648b3-8b7d-4000-91da-0ce479ada2db"
     ],
     "safetySeen": [],
-    "safetyCheckedThrough": "2026-11-09"
+    "safetyCheckedThrough": "2026-11-23",
+    "approvedReview": {
+      "id": "base-plan:2026-12-01",
+      "on": "2026-12-01"
+    }
   }
 }
