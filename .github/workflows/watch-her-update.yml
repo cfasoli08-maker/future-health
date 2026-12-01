@@ -44,7 +44,7 @@ jobs:
 
       - name: Is the card on her home page from today?
         env:
-          EP: https://script.google.com/macros/s/AKfycbwc-FLnsJThCFmynUFb4m3KN3P895I-wATyPOxoGK4lWnIpVw6WGYkbBc3lCzJDMOymGg/exec
+          EP: ${{ secrets.FH_ENDPOINT }}
         run: |
           set -uo pipefail
 
@@ -88,7 +88,7 @@ jobs:
       - name: Is the 180 alarm alive?
         if: always()
         env:
-          EP: https://script.google.com/macros/s/AKfycbwc-FLnsJThCFmynUFb4m3KN3P895I-wATyPOxoGK4lWnIpVw6WGYkbBc3lCzJDMOymGg/exec
+          EP: ${{ secrets.FH_ENDPOINT }}
         run: |
           TS=""
           # Google sometimes stops answering for ten minutes or so (13 Oct 2026:

@@ -168,7 +168,7 @@ everything.
 | Coach view | same URL with `?coach=future1` |
 | Repo | `cfasoli08-maker/future-health`, public |
 | Backend | Google Apps Script, account CFasoli08@gmail.com |
-| Endpoint | `https://script.google.com/macros/s/AKfycbwc-FLnsJThCFmynUFb4m3KN3P895I-wATyPOxoGK4lWnIpVw6WGYkbBc3lCzJDMOymGg/exec` |
+| Endpoint | `her Apps Script link (kept in a repo secret)` |
 | Apps Script project | `1JBPQaZ_ZHlBpu0m7O6QzlrknQU803f5gCI0QCJkk1-wQw-NWNtuk4IeL` |
 | Sheet id | `1lhHFZrm8H5Tti4PQ9Q6iIyq-fbaNUV125ZymWbVMEzA` |
 

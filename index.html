@@ -774,6 +774,8 @@ const INPUTS = [
     help:'One number for your energy and how clear your head feels. 1 means exhausted and foggy. 10 means bright, sharp, and full of energy.' },
   { id:'activity', icon:'🚶', label:'Activity', sub:'What you did today', type:'activity',
     help:'What movement did you do? Type what it was, pick how hard it felt, and roughly what time.' },
+  { id:'chairstand', icon:'\uD83E\uDE91', label:'Chair stands', sub:'Once a week: count in 30 seconds', type:'number', unit:'stands', step:'1', placeholder:'0', plainSub:true,
+    help:'Use a firm chair by a wall. Stand up and sit down for 30 seconds. Count each full stand. Use help if you need it. Stop if you feel faint or sore. Skip this if you feel unsafe.' },
   { id:'stairs', icon:'🪜', label:'Stairs', sub:'Once a week is enough', type:'choice', plainSub:true,
     opts:[ { v:'cane',    label:'With the cane or a rail' },
            { v:'without', label:'Without any help' },
@@ -795,8 +797,8 @@ const INPUTS = [
     help:'At supper tonight, did you feel full after only a few bites? Please tap No on the normal nights too. A normal night tells me as much as a full one.' }
 ];
 // Old INPUTS stay readable for history. Only these lists can ask for a new entry.
-const MORNING_METRICS = ['sleephours','weight','glucose','pulse','bp','mood','kneepain','backpain','fibropain'];
-const EVENING_METRICS = ['glucose','pulse','bp','activity','stress','hydration','salt','headache'];
+const MORNING_METRICS = ['sleephours','sleepquality','wakeups','weight','glucose','pulse','bp','mood','kneepain','backpain','fibropain'];
+const EVENING_METRICS = ['energy','glucose','pulse','bp','activity','stress','hydration','salt','headache'];
 const LOG_ORDER_KEY='fh_log_order_v1';
 // From 7852406^: INPUTS order for morning; repeatables then daily IDs at night.
 const OLD_MORNING=['glucose','pulse','bp','weight','sleephours','mood','kneepain','backpain','fibropain'];
@@ -815,12 +817,12 @@ function chooseLogOrder(order){
   queueAppRecord('logorder',order);renderLogOrder();renderSessions();
 }
 function sessionMetrics(s) {
-  const list=s.metrics.concat(s.id==='night' && new Date(localDayStr()+'T12:00:00').getDay()===0 ? ['stairs'] : []);
+  const list=s.metrics.concat(s.id==='night' && new Date(localDayStr()+'T12:00:00').getDay()===0 ? ['stairs','chairstand'] : []);
   if((localStorage.getItem(LOG_ORDER_KEY)||'old')==='old'){
     const order=s.id==='morning'?OLD_MORNING:OLD_EVENING;
     return order.filter(id=>list.includes(id)).concat(list.filter(id=>!order.includes(id)));
   }
-  return s.metrics.concat(s.id==='night' && new Date(localDayStr()+'T12:00:00').getDay()===0 ? ['stairs'] : []);
+  return s.metrics.concat(s.id==='night' && new Date(localDayStr()+'T12:00:00').getDay()===0 ? ['stairs','chairstand'] : []);
 }
 
 // Metrics Valerie measures more than once a day. These keep every reading with its time instead of overwriting.
@@ -1375,7 +1377,7 @@ function closeSheet() {
 }
 
 // These entry limits cannot be overridden by confirming a warning.
-const SANE = { glucose:[2,30], truefasting:[2,30], pulse:[30,200], weight:[90,220], sleephours:[0,16] };
+const SANE = { chairstand:[0,60], glucose:[2,30], truefasting:[2,30], pulse:[30,200], weight:[90,220], sleephours:[0,16] };
 let savedReceiptTimer=null;
 let sheetCloseTimer=null;
 const READING_OUTBOX = 'fh_reading_outbox_v1';
@@ -1833,7 +1835,8 @@ async function saveEntry() {
   if(inp.id==='bowel' && sheetReadingId){ closeSheet(); return; }
   let value = null;
   if (inp.type==='number') {
-    const v = Number(document.getElementById('entry-val').value || NaN);
+    const rawNumber = document.getElementById('entry-val').value;
+    const v = Number(rawNumber === '' ? NaN : rawNumber);
     if (isNaN(v)) return entryError('Please enter a number before Save.',true);
     const R = SANE[inp.id];
     if (R && (v < R[0] || v > R[1])) {
@@ -2197,7 +2200,7 @@ function penState(p,day) {
 // END PENS
 
 const SUPPS = [
-  { id:'ala',      name:'Alpha lipoic acid 600mg', dose:"All six capsules together, 30 minutes before breakfast, with a full glass of water. It feeds the nerves in your feet and your gut. If it upsets your stomach, take it with breakfast instead." },
+  { id:'ala',      name:'Alpha lipoic acid 600mg', dose:"3 capsules of 200 mg DL-ALA (600 mg) together, 30 minutes before breakfast, with a full glass of water. It feeds the nerves in your feet and your gut. If it upsets your stomach, take it with breakfast instead." },
   { id:'nmn',      name:'NMN Surge', dose:'2 capsules of 150 mg (300 mg) in the morning' },
   { id:'florastor',name:'Florastor', dose:'1 capsule with breakfast' },
   { id:'d3',       name:'Vitamin D3', dose:'Four 1000 IU capsules in the morning (4000 IU)' },
@@ -2205,8 +2208,8 @@ const SUPPS = [
   { id:'vitc_am',  name:'Vitamin C — morning', dose:'500mg chewable' },
   { id:'vitc_pm',  name:'Vitamin C — evening', dose:'500mg chewable' },
   { id:'kraut',    name:'Sauerkraut', dose:'One tablespoon in the morning' },
-  { id:'creatine', name:'Creatine', dose:'4 scoops (20 g) with food, every day' },
-  { id:'shake',    name:'Protein shake with creatine (20 g)', dose:'About 4 days a week: 2 scoops whey isolate (27 g protein), 1 scoop marine collagen (10 g), 4 scoops creatine (20 g), a pinch of sea salt, and 1 BioSteel sugar-free hydration (7 g) while it lasts. A shake day is your creatine for that day.' }
+  { id:'creatine', name:'Creatine', dose:'1 scoop (5 g) with food, every day' },
+  { id:'shake',    name:'Protein shake with creatine (5 g)', dose:'About 4 days a week: 2 scoops whey isolate (27 g protein), 1 scoop marine collagen (10 g), 1 scoop creatine (5 g), a pinch of sea salt, and 1 BioSteel sugar-free hydration (7 g) while it lasts. A shake day is your creatine for that day.' }
 ];
 // Pulled Aug 20 for the washout, restored Aug 29 for the reintroduction.
 // A tile you can still tick is a tile that gets ticked, which is why it came off.
@@ -2414,18 +2417,18 @@ function tierItem(x) {
 function renderCreatine(day) {
   const shake=SUPPS.find(s=>s.id==='shake'),shakeOn=!!(day.supps||{}).shake;
   const shakeTile='<div class="supp-tick '+(shakeOn?'checked':'')+'" onclick="toggleSuppTick(\'shake\',this)"><div class="supp-tick-box">'+(shakeOn?'✓':'')+'</div><div><div class="supp-tick-name">'+shake.name+'</div><div class="supp-tick-dose">'+(shakeOn?'<span style="color:var(--sage);font-weight:700;">Logged ✓ '+(((day.suppTimes||{}).shake)||'')+'</span> · <small>Tap again to undo</small>':shake.dose)+'</div></div></div>';
-  return '<h2>With food</h2>'+shakeTile+'<div class="supp-tick"><div><div class="supp-tick-name">Creatine: 4 scoops (20 g) with food, every day</div>'+(shakeOn?'<p><strong>Your shake today has your 20 g of creatine. No more creatine today.</strong></p>':'')+'<p>2 scoops with breakfast and 2 scoops with supper, each stirred into a full glass of water, milk or your shake. On a shake day, the shake is your 20 g. Drink 2 extra glasses of water during the day. It holds the muscle in your arms and legs. If your stool gets loose, take 1 scoop with each meal instead.</p><div class="mag-row">'+['Breakfast','Supper'].map(label=>{
+  return '<h2>With food</h2><p>Protein at every meal, about 25 to 30 g. No bread, pasta, rice, potatoes, sweets or wine. Fill the plate with meat, fish, eggs, cheese and green vegetables. Full meals, never less food.</p>'+shakeTile+'<div class="supp-tick"><div><div class="supp-tick-name">Creatine: 5 g with food, every day (1 scoop)</div>'+(shakeOn?'<p><strong>Your shake today has your 5 g of creatine. No more creatine today.</strong></p>':'')+'<p>5 g with breakfast, stirred into a full glass of water, milk or your shake. On a shake day, the shake is your 5 g. Drink 2 extra glasses of water during the day. It holds the muscle in your arms and legs. If your stool gets loose, tell Christopher.</p><div class="mag-row">'+['Breakfast'].map(label=>{
     const slot=label.toLowerCase(),on=!!(day.creatine||{})[slot];
     return '<button type="button" class="same-btn '+(on?'checked':'')+'" aria-pressed="'+on+'" onclick="toggleCreatine(\''+slot+'\')">'+label+(on?' ✓ '+((day.creatineTimes||{})[slot]||'')+' · Tap again to undo':'')+'</button>';
   }).join('')+'</div></div></div>';
 }
 function toggleCreatine(slot) {
-  if(!['breakfast','supper'].includes(slot))return;
+  if(slot!=='breakfast')return;
   const day=loadDay();day.creatine=day.creatine||{};day.creatineTimes=day.creatineTimes||{};
   const on=day.creatine[slot]=!day.creatine[slot];day.creatineTimes[slot]=on?timeOnly():'';
   day.supps=day.supps||{};day.supps.creatine=!!(day.creatine.breakfast||day.creatine.supper);
   saveDay(day);renderSupps();
-  queueSavedEvent({action:'log_supplement',clientId:currentClientId,supplement:'Creatine',taken:on,note:slot+' 10g (2 scoops)'},'supplementId','creatine-'+slot);
+  queueSavedEvent({action:'log_supplement',clientId:currentClientId,supplement:'Creatine',taken:on,note:slot+' 5g'},'supplementId','creatine-'+slot);
   return flushReadingOutbox();
 }
 function toggleSuppTick(id, el) {

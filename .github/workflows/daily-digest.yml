@@ -33,7 +33,7 @@ jobs:
       # success, so a green check means the digest actually sent.
       - name: Send Valerie's daily digest
         env:
-          EP: https://script.google.com/macros/s/AKfycbwc-FLnsJThCFmynUFb4m3KN3P895I-wATyPOxoGK4lWnIpVw6WGYkbBc3lCzJDMOymGg/exec
+          EP: ${{ secrets.FH_ENDPOINT }}
         run: |
           set -euo pipefail
 
