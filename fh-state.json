@@ -292,7 +292,7 @@
       "id": "fortnight-review",
       "ask": "Your sugar and pressure review. We use the readings you already log.",
       "opened": "2026-10-28",
-      "readout": "2026-12-03",
+      "readout": "2026-12-07",
       "status": "running",
       "readoutSpec": {
         "responder": true,
@@ -301,21 +301,19 @@
       "lastResult": [
         {
           "outcome": "sugar",
-          "status": "change",
-          "reason": "Distinct logged days and their next mornings point to this meal swap.",
-          "trigger": "Your morning sugar averaged 9.8 over 7 saved mornings, compared with 4 to 7.",
-          "change": "Swap pasta for eggs, cheese, meat or green vegetables. Keep a full meal.",
-          "on": "2026-11-24",
-          "nextReview": "2026-12-08"
+          "status": "hold",
+          "reason": "The last change needs more days. Keep your current plan.",
+          "on": "2026-12-03",
+          "nextReview": "2026-12-07",
+          "change": null
         },
         {
           "outcome": "pressure",
           "status": "hold",
-          "reason": "Fewer than five days had a top number over 130. Keep your current plan.",
-          "trigger": "Your top pressure number was over 130 on 4 of seven days.",
-          "change": null,
-          "on": "2026-11-24",
-          "nextReview": "2026-12-08"
+          "reason": "The last change needs more days. Keep your current plan.",
+          "on": "2026-12-03",
+          "nextReview": "2026-12-07",
+          "change": null
         }
       ]
     },
@@ -344,7 +342,7 @@
       "start": "2026-11-17",
       "opened": "2026-11-17",
       "readout": "2026-12-01",
-      "status": "running",
+      "status": "closed 2026-12-02: NOT SUPPORTED OR TOO FEW READINGS",
       "rootCause": true,
       "ask": "Please log when you finish supper, and your night and next-morning sugar. Keep eating full meals.",
       "why": "Persistent healthy-range red since 2026-07-13. Observational comparison; an association is not proof of cause.",
@@ -375,13 +373,59 @@
             "lag": 1
           }
         ]
+      },
+      "closedOn": "2026-12-02",
+      "result": {
+        "verdict": "NOT SUPPORTED OR TOO FEW READINGS",
+        "from": "2026-11-17",
+        "to": "2026-11-30",
+        "doses": null,
+        "checks": [
+          {
+            "called": "night sugar after early versus later supper",
+            "safety": false,
+            "n": 10,
+            "pass": false,
+            "min": 8.1,
+            "minOn": "2026-11-22",
+            "max": 14.5,
+            "maxOn": "2026-11-21",
+            "groupN": [
+              9,
+              1
+            ],
+            "groupMean": [
+              11.155555555555555,
+              11.4
+            ]
+          },
+          {
+            "called": "next-morning sugar after early versus later supper",
+            "safety": false,
+            "n": 14,
+            "pass": false,
+            "min": 9.1,
+            "minOn": "2026-11-21",
+            "max": 10.6,
+            "maxOn": "2026-11-29",
+            "groupN": [
+              9,
+              1
+            ],
+            "groupMean": [
+              9.800000000000002,
+              9.7
+            ]
+          }
+        ],
+        "consequence": "Nothing on her list changes."
       }
     },
     {
       "id": "creatine-5g",
       "opened": "2026-12-01",
       "readout": "2026-12-15",
-      "variable": "creatine",
+      "variable": "creatineGrams",
       "change": "Creatine 20g a day down to 5g a day, 1 scoop",
       "why": "Christopher, 1 Dec 2026. 20g is a loading dose; her stools turned watery and accidents rose from about 1 Nov.",
       "success": "Accidents per logged day and the average stool type are lower than in the 14 days before (17 Nov to 30 Nov). Say how many days she logged.",
@@ -473,6 +517,12 @@
       "closed": "2026-11-08",
       "verdict": "NOT SUPPORTED OR TOO FEW READINGS",
       "evidence": "DID NOT HOLD: waking morning sugar mean under 7.0. It averaged 7.7, compared to undefined the week before. Nothing on her list changes."
+    },
+    {
+      "id": "root:sugar:supper-time",
+      "closed": "2026-12-02",
+      "verdict": "NOT SUPPORTED OR TOO FEW READINGS",
+      "evidence": "night sugar after early versus later supper: group counts 9 versus 1, means 11.155555555555555 versus 11.4. Observed association only. DID NOT HOLD: night sugar after early versus later supper. It averaged undefined, compared to undefined the week before. next-morning sugar after early versus later supper: group counts 9 versus 1, means 9.800000000000002 versus 9.7. Observed association only. DID NOT HOLD: next-morning sugar after early versus later supper. It averaged undefined, compared to undefined the week before. Nothing on her list changes."
     }
   ],
   "corrections": [
@@ -935,7 +985,11 @@
       "Magnesium glycinate",
       "Creatine",
       "NMN Surge",
-      "Protein shake"
+      "Protein shake",
+      "ARA-290 course 2",
+      "MOTS-c course 2",
+      "Thymosin Alpha-1 course 2",
+      "Semax course 2"
     ],
     "held": [],
     "red": [
@@ -963,8 +1017,8 @@
       {
         "name": "BPC-157 + TB-500",
         "starts": "2026-10-19",
-        "ends": "2027-01-10",
-        "dose": "20 units daily (0.5mg each)",
+        "ends": "2027-01-05",
+        "dose": "20 units every day until the pens are done or you leave for Mexico",
         "penId": "bpctb"
       },
       {
@@ -976,16 +1030,16 @@
       },
       {
         "name": "ARA-290 course 2",
-        "starts": "2026-12-11",
-        "ends": "2027-01-07",
-        "dose": "40 units daily (4mg)",
+        "starts": "2026-12-07",
+        "ends": "2026-12-31",
+        "dose": "40 units every day until completed",
         "penId": "ara2"
       },
       {
         "name": "MOTS-c",
         "starts": "2026-10-19",
-        "ends": "2026-12-10",
-        "dose": "5mg Mondays 19 October to 9 November, then Monday and Thursday from 16 November to 10 December, 12 shots",
+        "ends": "2026-12-03",
+        "dose": "5 mg Mondays 19 October to 9 November, then Monday and Thursday from 16 November to 3 December, 10 shots",
         "penId": "mots"
       },
       {
@@ -1001,21 +1055,41 @@
         "ends": "2026-11-29",
         "dose": "2 sprays, up to 3 on foggy days. Optional second dose before noon; maximum 6 daily. 14 days on, 14 off, 14 on",
         "penId": "semax"
+      },
+      {
+        "name": "MOTS-c course 2",
+        "starts": "2026-12-07",
+        "ends": "2026-12-31",
+        "dose": "50 units Monday and Thursday, 8 shots",
+        "penId": "mots2"
+      },
+      {
+        "name": "Thymosin Alpha-1 course 2",
+        "starts": "2026-12-07",
+        "ends": "2027-01-14",
+        "dose": "32 units Monday and Thursday, 12 shots",
+        "penId": "ta12"
+      },
+      {
+        "name": "Semax course 2",
+        "starts": "2026-12-07",
+        "ends": "2027-01-05",
+        "dose": "2 sprays, up to 3 on a foggy day. Optional second dose before noon; at most 6 sprays a day. Nothing after noon. 21 days on, 7 days off",
+        "penId": "semax2"
       }
     ],
     "detail": {
       "ARA-290 course 2": {
         "say": "ARA-290",
-        "dose": "40 units daily (4mg)",
+        "dose": "40 units every day until completed",
         "doses": [
-          "40 units",
-          "4mg"
+          "40 units"
         ],
-        "why": "For the nerves behind your slow gut.",
         "aliases": [
-          "ara-290",
-          "ara 290"
-        ]
+          "ara 290",
+          "ara-290"
+        ],
+        "why": "For the nerves behind your slow gut."
       },
       "Alpha lipoic acid": {
         "say": "Alpha Lipoic Acid",
@@ -1178,7 +1252,7 @@
       },
       "BPC-157 + TB-500": {
         "say": "BPC-157 + TB-500",
-        "dose": "20 units daily (0.5mg each)",
+        "dose": "20 units every day until the pens are done or you leave for Mexico",
         "doses": [
           "20 units",
           "0.5mg"
@@ -1204,7 +1278,7 @@
       },
       "MOTS-c": {
         "say": "MOTS-c",
-        "dose": "5mg Mondays 19 October to 9 November, then Monday and Thursday from 16 November to 10 December, 12 shots",
+        "dose": "5 mg Mondays 19 October to 9 November, then Monday and Thursday from 16 November to 3 December, 10 shots",
         "doses": [
           "5mg"
         ],
@@ -1290,6 +1364,45 @@
         "since": "2026-11-24",
         "daysPerWeek": 4,
         "why": "Protein for her muscle. A shake day counts as that day's creatine (the shake holds the 5g)."
+      },
+      "MOTS-c course 2": {
+        "say": "MOTS-c",
+        "dose": "50 units Monday and Thursday, 8 shots",
+        "doses": [
+          "50 units"
+        ],
+        "aliases": [
+          "mots c",
+          "mots-c"
+        ],
+        "why": "For muscle and blood sugar."
+      },
+      "Thymosin Alpha-1 course 2": {
+        "say": "Thymosin Alpha-1",
+        "dose": "32 units Monday and Thursday, 12 shots",
+        "doses": [
+          "32 units"
+        ],
+        "aliases": [
+          "thymosin",
+          "ta1",
+          "thymosin alpha-1"
+        ],
+        "why": "To build up your immune system."
+      },
+      "Semax course 2": {
+        "say": "Semax",
+        "dose": "2 sprays, up to 3 on a foggy day. Optional second dose before noon; at most 6 sprays a day. Nothing after noon. 21 days on, 7 days off",
+        "doses": [
+          "2 sprays",
+          "3 sprays",
+          "6 sprays"
+        ],
+        "aliases": [
+          "semax nasal",
+          "semax"
+        ],
+        "why": "For brain fog and nerve repair."
       }
     },
     "loggingOnly": [
@@ -1435,7 +1548,7 @@
   },
   "responder": {
     "firstReview": "2026-11-10",
-    "nextReview": "2026-12-03",
+    "nextReview": "2026-12-07",
     "sugarStep": 2,
     "pressureStep": 0,
     "history": [
@@ -1474,6 +1587,22 @@
         "change": null,
         "on": "2026-11-24",
         "nextReview": "2026-12-08"
+      },
+      {
+        "outcome": "sugar",
+        "status": "hold",
+        "reason": "The last change needs more days. Keep your current plan.",
+        "on": "2026-12-03",
+        "nextReview": "2026-12-07",
+        "change": null
+      },
+      {
+        "outcome": "pressure",
+        "status": "hold",
+        "reason": "The last change needs more days. Keep your current plan.",
+        "on": "2026-12-03",
+        "nextReview": "2026-12-07",
+        "change": null
       }
     ],
     "gutSeen": [
@@ -1531,9 +1660,12 @@
       "[\"2026-11-28\",0,null,1]",
       "[\"2026-11-29\",null,null,null]",
       "[\"2026-11-29\",0,null,0]",
-      "[\"2026-11-30\",null,null,null]"
+      "[\"2026-11-30\",null,null,null]",
+      "[\"2026-12-01\",4,null,4]",
+      "[\"2026-12-02\",5,null,5]",
+      "[\"2026-12-03\",null,null,null]"
     ],
-    "gutCheckedThrough": "2026-11-29",
+    "gutCheckedThrough": "2026-12-02",
     "outbox": [
       {
         "id": "ask:2026-07-20T17%3A58%3A57.609Z%7CBeet%20chips",
@@ -1759,6 +1891,16 @@
         "title": "You asked about Can I begin: your review",
         "body": "Yes, keep taking it. The dose from your plan is 2 x 150mg (300mg) every morning. Christopher's decision, 24 Nov 2026: she already takes it; low risk, a small possible help for insulin and muscle.\n<!-- fh-ask:2026-11-22T05%3A31%3A08.367Z%7CASK%3A%20Can%20I%20begin%20NMN%20Surge%20in%20the%20morning%3F%20150%0AMg. -->",
         "answerFor": "ask:2026-11-22T05%3A31%3A08.367Z%7CASK%3A%20Can%20I%20begin%20NMN%20Surge%20in%20the%20morning%3F%20150%0AMg."
+      },
+      {
+        "id": "review:2026-12-03:sugar",
+        "title": "Your sugar review: no change this time",
+        "body": "No change this time. The last change needs more days. Keep your current plan. Your next review is Monday, December 7."
+      },
+      {
+        "id": "review:2026-12-03:pressure",
+        "title": "Your pressure review: no change this time",
+        "body": "No change this time. The last change needs more days. Keep your current plan. Your next review is Monday, December 7."
       }
     ],
     "gutReview": {
@@ -2305,6 +2447,7 @@
     "approvedReview": {
       "id": "base-plan:2026-12-01",
       "on": "2026-12-01"
-    }
+    },
+    "lastReview": "2026-12-03"
   }
 }

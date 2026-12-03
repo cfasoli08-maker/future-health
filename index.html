@@ -2175,16 +2175,19 @@ const PEN_START = '2026-10-19';
 function penAdd(day, n) { return new Date(Date.parse(day+'T12:00:00Z')+n*86400000).toISOString().slice(0,10); }
 function penDays(a,b) { return Math.round((Date.parse(b)-Date.parse(a))/86400000); }
 const PENS = [
-  {id:'bpctb',name:'BPC-157 + TB-500',purpose:'For your back, left knee and gut lining.',units:20,dose:'20 units',length:84,days:'daily',mixOffsets:[0],keep:28,color:null},
+  {id:'bpctb',name:'BPC-157 + TB-500',purpose:'For your back, left knee and gut lining.',units:20,dose:'20 units',length:79,days:'daily',mixOffsets:[0],keep:28,color:null},
   {id:'ara',name:'ARA-290',purpose:'For the nerves behind your slow gut.',units:40,dose:'40 units',length:28,days:'daily',mixOffsets:[0,14],keep:14,color:null},
-  {id:'ara2',name:'ARA-290 course 2',purpose:'For the nerves behind your slow gut.',units:40,dose:'40 units',length:28,days:'daily',mixOffsets:[0,14],keep:14,color:null,start:'2026-12-11'},
-  {id:'mots',name:'MOTS-c',purpose:'For muscle and blood sugar.',units:null,dose:'5 mg',length:53,days:[0,7,14,21,28,31,35,38,42,45,49,52],mixOffsets:[0,14,28,35,42,49],throwOffsets:[7,21,31,38,45,52],color:null},
+  {id:'ara2',name:'ARA-290 course 2',purpose:'For the nerves behind your slow gut.',units:40,dose:'40 units',length:25,days:'daily',mixOffsets:[],small:'Every day until completed.',color:null,start:'2026-12-07'},
+  {id:'mots',name:'MOTS-c',purpose:'For muscle and blood sugar.',units:null,dose:'5 mg',length:46,days:[0,7,14,21,28,31,35,38,42,45],mixOffsets:[0,14,28,35,42],throwOffsets:[7,21,31,38,45],color:null},
   {id:'ta1',name:'Thymosin Alpha-1',purpose:'To build up your immune system.',units:null,dose:'1.6 mg',length:39,days:[0,3,7,10,14,17,21,24,28,31,35,38],mixOffsets:[0,21],throwOffsets:[17,38],keep:28,color:null},
-  {id:'semax',name:'Semax',label:'Semax nose spray',purpose:'For brain fog and nerve repair.',units:null,dose:'2 sprays',length:42,days:'blocks',mixOffsets:[0,28],throwOffsets:[13,41],color:null}
+  {id:'semax',name:'Semax',label:'Semax nose spray',purpose:'For brain fog and nerve repair.',units:null,dose:'2 sprays',length:42,onDays:14,offDays:14,days:'blocks',mixOffsets:[0,28],throwOffsets:[13,41],color:null},
+  {id:'mots2',name:'MOTS-c course 2',purpose:'For muscle and blood sugar.',units:50,dose:'50 units',start:'2026-12-07',length:25,days:[0,3,7,10,14,17,21,24],mixOffsets:[],small:'Monday and Thursday. 8 shots, the last on 31 December.',color:null},
+  {id:'ta12',name:'Thymosin Alpha-1 course 2',purpose:'To build up your immune system.',units:32,dose:'32 units',start:'2026-12-07',length:39,days:[0,3,7,10,14,17,21,24,28,31,35,38],mixOffsets:[],small:'Monday and Thursday. 12 shots, the last on 14 January.',color:null},
+  {id:'semax2',name:'Semax course 2',label:'Semax nose spray',purpose:'For brain fog and nerve repair.',units:null,dose:'2 sprays',start:'2026-12-07',length:30,onDays:21,offDays:7,days:'blocks',mixOffsets:[],small:'Nothing after noon. At most 6 sprays a day.',color:null}
 ].map(p=>Object.assign(p,{start:p.start||PEN_START,end:penAdd(p.start||PEN_START,p.length-1),mixDates:p.mixOffsets.map(n=>penAdd(p.start||PEN_START,n)),throwRule:p.throwOffsets?'After its last dose':'At the next mix or storage limit, whichever comes first'}));
 function penState(p,day) {
   const n=penDays(p.start,day),active=n>=0&&day<=p.end;
-  const due=active&&(p.days==='daily'||(p.days==='blocks'?(n<14||n>=28):p.days.includes(n)));
+  const due=active&&(p.days==='daily'||(p.days==='blocks'?(n%(p.onDays+p.offDays)<p.onDays):p.days.includes(n)));
   let mi=p.mixOffsets.filter(x=>x<=n).length-1;
   const mix=mi>=0?p.mixDates[mi]:null;
   let discard=null,pen=null;
@@ -2194,8 +2197,8 @@ function penState(p,day) {
     else discard=[penAdd(mix,p.keep),p.mixDates[mi+1]].filter(Boolean).sort()[0];
   }
   let next=null;
-  for(let i=Math.max(0,n+1);i<p.length;i++) if(p.days==='daily'||(p.days==='blocks'?(i<14||i>=28):p.days.includes(i))){next=penAdd(p.start,i);break;}
-  return {due,active,units:p.units,dose:p.dose,mix,discard,pen,next,nextMix:p.mixDates.find(x=>x>day)||null,mixToday:active&&p.mixDates.includes(day),blockDay:p.id==='semax'&&due?(n%28)+1:null,sprays:p.id==='semax'&&due?2:0,off:p.id==='semax'&&active&&!due};
+  for(let i=Math.max(0,n+1);i<p.length;i++) if(p.days==='daily'||(p.days==='blocks'?(i%(p.onDays+p.offDays)<p.onDays):p.days.includes(i))){next=penAdd(p.start,i);break;}
+  return {due,active,units:p.units,dose:p.dose,mix,discard,pen,next,nextMix:p.mixDates.find(x=>x>day)||null,mixToday:active&&p.mixDates.includes(day),blockDay:p.days==='blocks'&&due?(n%(p.onDays+p.offDays))+1:null,sprays:p.days==='blocks'&&due?2:0,off:p.days==='blocks'&&active&&!due};
 }
 // END PENS
 
@@ -2274,15 +2277,15 @@ function renderPens(day) {
       if(prior)next.push(prior.name+': completed course.');
       return;
     }
-    if(!s.due){ next.push(s.off?'Off week. No spray. Back on '+penDate(s.next,true)+'.':p.name+': next shot '+penDate(s.next,true)+'.');return; }
+    if(!s.due){ next.push(s.off?'Off week. No spray. Back on '+penDate(s.next,true)+'.':(p.label||p.name)+': next '+(p.days==='blocks'?'spray':'shot')+' '+penDate(s.next,true)+'.');return; }
     const on=!!(day.supps||{})[p.id],time=(day.suppTimes||{})[p.id]||'';
     const style='--pen-color:'+(p.color||'#a1a1a1')+';';
-    out+='<div class="supp-tick pen-tick '+(on?'checked':'')+'" style="'+style+'" data-pen="'+p.id+'"'+(p.id==='semax'?'':' onclick="togglePen(\''+p.id+'\')"')+'>';
-    if(s.mixToday)out+='<strong>Mix a new '+(p.id==='semax'?'vial':'pen')+' today.</strong>';
-    if(p.id==='semax'){
-      out+='<div class="supp-tick-name">'+p.label+'</div><p>On week, day '+s.blockDay+' of 14</p><strong>'+s.sprays+' spray'+(s.sprays===1?'':'s')+' today. On a foggy day, up to 3.</strong>';
+    out+='<div class="supp-tick pen-tick '+(on?'checked':'')+'" style="'+style+'" data-pen="'+p.id+'"'+(p.days==='blocks'?'':' onclick="togglePen(\''+p.id+'\')"')+'>';
+    if(s.mixToday)out+='<strong>Mix a new '+(p.days==='blocks'?'vial':'pen')+' today.</strong>';
+    if(p.days==='blocks'){
+      out+='<div class="supp-tick-name">'+p.label+'</div><p>On week, day '+s.blockDay+' of '+p.onDays+'</p><strong>'+s.sprays+' spray'+(s.sprays===1?'':'s')+' today. On a foggy day, up to 3.</strong>';
       ['morning','second'].forEach((slot,i)=>{
-        const count=(day.semax||{})[slot]||0;
+        const count=(day[p.id]||{})[slot]||0;
         out+='<p>'+(i?'Second dose, foggy day only, before noon':'Morning')+'</p>';
         if(i && new Date().getHours()>=12)out+='<p>Nothing after noon. It can keep you awake.</p>';
         out+='<div class="mag-row">';
@@ -2291,7 +2294,7 @@ function renderPens(day) {
       });
     }else out+='<button type="button" class="pen-action"><span class="supp-tick-box">'+(on?'✓':'')+'</span><span><span class="supp-tick-name">'+p.name+'</span><strong class="pen-units">'+s.dose+'</strong></span></button>';
     if(on)out+='<p>Done ✓ '+time+' · Tap again to undo</p>';
-    out+='<p>'+p.purpose+'</p><small>'+(p.id==='bpctb'?'Mix a new pen when this one runs out. Use a mixed pen within 28 days.':'Mixed '+penDate(s.mix)+'. '+(s.pen?'Pen '+s.pen+' of 2. ':'')+'Throw out by '+penDate(s.discard)+'. '+(s.nextMix?'Next mix '+penDate(s.nextMix)+'.':'No more mixes.'))+'</small></div>';
+    out+='<p>'+p.purpose+'</p><small>'+(p.small?p.small:p.id==='bpctb'?(today>='2026-12-07'?'Every day until the pens are done or you leave for Mexico. ':'')+'Mix a new pen when this one runs out. Use a mixed pen within 28 days.':'Mixed '+penDate(s.mix)+'. '+(s.pen?'Pen '+s.pen+' of 2. ':'')+'Throw out by '+penDate(s.discard)+'. '+(s.nextMix?'Next mix '+penDate(s.nextMix)+'.':'No more mixes.'))+'</small></div>';
   });
   return out+next.map(x=>'<p class="pen-next">'+x+'</p>').join('')+'</section>';
 }
@@ -2304,11 +2307,11 @@ function togglePen(id) {
   suppLogDebounced(id,{action:'log_supplement',clientId:currentClientId,supplement:p.name,taken:day.supps[id],note:s.dose});
 }
 function setSemax(slot,n) {
-  const p=PENS.find(x=>x.id==='semax');if(!penState(p,localDayStr()).due)return;
-  const day=loadDay();day.semax=day.semax||{};day.semax[slot]=day.semax[slot]===n?n-1:n;
-  const a=day.semax.morning||0,b=day.semax.second||0;
-  day.supps=day.supps||{};day.suppTimes=day.suppTimes||{};day.supps.semax=a+b>0;day.suppTimes.semax=a+b?timeOnly():'';
-  saveDay(day);renderSupps();suppLogDebounced('semax',{action:'log_supplement',clientId:currentClientId,supplement:p.name,taken:a+b>0,note:'Semax '+a+' sprays morning, '+b+' second dose'});
+  const p=PENS.find(x=>x.days==='blocks'&&confirmedPenCourse(x)&&penState(x,localDayStr()).due);if(!p)return;
+  const day=loadDay();day[p.id]=day[p.id]||{};day[p.id][slot]=day[p.id][slot]===n?n-1:n;
+  const a=day[p.id].morning||0,b=day[p.id].second||0;
+  day.supps=day.supps||{};day.suppTimes=day.suppTimes||{};day.supps[p.id]=a+b>0;day.suppTimes[p.id]=a+b?timeOnly():'';
+  saveDay(day);renderSupps();suppLogDebounced(p.id,{action:'log_supplement',clientId:currentClientId,supplement:p.name,taken:a+b>0,note:'Semax '+a+' sprays morning, '+b+' second dose'});
 }
 
 function renderSupps() {
@@ -2580,7 +2583,7 @@ async function hydrateFromSheet() {
       if(pen) {
         const on=srow.taken===true || srow.taken==='YES' || srow.taken==='yes';
         day.supps[pen.id]=on;day.suppTimes[pen.id]=on?cleanTimeLocal(srow.timeLocal):'';
-        if(pen.id==='semax') { const m=(srow.note||name).match(/Semax (\d) sprays morning, (\d) second dose/);day.semax=on&&m?{morning:+m[1],second:+m[2]}:{morning:0,second:0}; }
+        if(pen.days==='blocks') { const m=(srow.note||name).match(/Semax (\d) sprays morning, (\d) second dose/);day[pen.id]=on&&m?{morning:+m[1],second:+m[2]}:{morning:0,second:0}; }
         changed=true;return;
       }
       if(/^Creatine(?: \(|$)/.test(name)) {
@@ -2692,7 +2695,7 @@ function renderProtocolGuide(){
  const detail=P.detail||{},today=localDayStr();
  const entry=(name,why,dose)=>({name,note:[dose,why||detail[name]?.why||'Follow your current plan.'].filter(Boolean).join('. ')});
  const current=name=>{const d=detail[name]||{},change=(d.changes||[]).filter(c=>c.on<=today).sort((a,b)=>a.on.localeCompare(b.on)).at(-1);return entry(name,d.why,change?.dose||d.dose);};
- document.getElementById('supp-green').innerHTML=[...(P.on||[]).map(current),...(P.dated||[]).filter(x=>today>=x.starts&&today<=x.ends&&!(P.on||[]).includes(x.name)&&confirmedPenCourse(x)).map(x=>entry(x.name,detail[x.name]?.why,x.dose)),...(P.foodAllowed||[]).map(x=>entry(x.name,x.why))].map(tierItem).join('');
+ document.getElementById('supp-green').innerHTML=[...(P.on||[]).filter(n=>!(P.dated||[]).some(d=>d.name===n)).map(current),...(P.dated||[]).filter(x=>today>=x.starts&&today<=x.ends&&confirmedPenCourse(x)).map(x=>entry(x.name,detail[x.name]?.why,x.dose)),...(P.foodAllowed||[]).map(x=>entry(x.name,x.why))].map(tierItem).join('');
  document.getElementById('supp-red').innerHTML=[...(P.red||[]).map(n=>entry(n)),...(P.held||[]).map(x=>entry(x.name,x.why)),...(P.notForYou||[]).map(x=>entry(x.name,x.why))].map(tierItem).join('');
  document.getElementById('supp-logging').innerHTML=(P.loggingOnly||[]).map(x=>entry(x.name,x.why)).map(tierItem).join('');
  const tests=(s.tests||[]).filter(t=>/^running/.test(t.status)&&/^\d{4}-\d{2}-\d{2}$/.test(t.readout)&&t.readout>=today&&t.variable);
@@ -5400,13 +5403,14 @@ function p2Render() {
     main = `<div class="p2-read"><p>Christopher is still writing this one. It will be here soon.</p></div>`;
   }
   const araToday=PENS.find(p=>(p.id==='ara'||p.id==='ara2')&&confirmedPenCourse(p)&&penState(p,localDayStr()).active);
-  const penMap={bpc157:'bpctb',tb500:'bpctb',ara290:araToday?araToday.id:'ara',motsc:'mots',semax:'semax',ta1:'ta1',thymosin:'ta1'};
+  const courseToday=id=>PENS.find(p=>(p.id===id||p.id===id+'2')&&confirmedPenCourse(p)&&penState(p,localDayStr()).active)?.id||id;
+  const penMap={bpc157:'bpctb',tb500:'bpctb',ara290:araToday?araToday.id:'ara',motsc:courseToday('mots'),semax:courseToday('semax'),ta1:courseToday('ta1'),thymosin:courseToday('ta1')};
   const p=PENS.find(p=>p.id===penMap[p2Stack[0]]);
   const intro=!p2Stack.length?'<div class="p2-read"><p>Why phase two: phase one fixed food, sleep and supplements; phase two adds peptides to repair nerves, gut and muscle.</p><p>A peptide is a short chain of the building blocks of protein. It carries messages between your cells.</p></div>':'';
   let dose='';
   if(p && p2Stack.length===1){
     const st=penState(p,localDayStr());
-    dose='<div class="p2-read" id="peptide-today"><h4>What it is</h4><p>'+p.name+'. '+p.purpose+'</p><h4>How you take it</h4><p>'+(p.id==='semax'?'A nose spray. Nothing after noon.':'A small shot under your skin, in the pen Christopher prepares for you.')+'</p><h4>Your dose today</h4><p>'+(st.due?st.dose:st.active?'Not due today.' : localDayStr()<p.start?'Your course has not started.':'Your course is finished.')+'</p></div>';
+    dose='<div class="p2-read" id="peptide-today"><h4>What it is</h4><p>'+p.name+'. '+p.purpose+'</p><h4>How you take it</h4><p>'+(p.days==='blocks'?'A nose spray. Nothing after noon.':'A small shot under your skin, in the pen Christopher prepares for you.')+'</p><h4>Your dose today</h4><p>'+(st.due?st.dose:st.active?'Not due today.' : localDayStr()<p.start?'Your course has not started.':'Your course is finished.')+'</p></div>';
   }
   v.innerHTML = back + kicker + title + intro + dose + main;
 }
