@@ -2180,13 +2180,13 @@ function penDays(a,b) { return Math.round((Date.parse(b)-Date.parse(a))/86400000
 const PENS = [
   {id:'bpctb',name:'BPC-157 + TB-500',purpose:'For your back, left knee and gut lining.',units:20,dose:'20 units',length:79,days:'daily',mixOffsets:[0],keep:28,color:null},
   {id:'ara',name:'ARA-290',purpose:'For the nerves behind your slow gut.',units:40,dose:'40 units',length:28,days:'daily',mixOffsets:[0,14],keep:14,color:null},
-  {id:'ara2',name:'ARA-290 course 2',purpose:'For the nerves behind your slow gut.',units:40,dose:'40 units',length:25,days:'daily',mixOffsets:[],small:'Every day until completed.',color:null,start:'2026-12-07'},
+  {id:'ara2',name:'ARA-290 course 2',purpose:'For the nerves behind your slow gut.',units:40,dose:'40 units',length:25,days:'daily',mixOffsets:[],small:'Every day until completed.',color:null,start:'2026-12-08'},
   {id:'mots',name:'MOTS-c',purpose:'For muscle and blood sugar.',units:null,dose:'5 mg',length:46,days:[0,7,14,21,28,31,35,38,42,45],mixOffsets:[0,14,28,35,42],throwOffsets:[7,21,31,38,45],color:null},
   {id:'ta1',name:'Thymosin Alpha-1',purpose:'To build up your immune system.',units:null,dose:'1.6 mg',length:39,days:[0,3,7,10,14,17,21,24,28,31,35,38],mixOffsets:[0,21],throwOffsets:[17,38],keep:28,color:null},
   {id:'semax',name:'Semax',label:'Semax nose spray',purpose:'For brain fog and nerve repair.',units:null,dose:'2 sprays',length:42,onDays:14,offDays:14,days:'blocks',mixOffsets:[0,28],throwOffsets:[13,41],color:null},
-  {id:'mots2',name:'MOTS-c course 2',purpose:'For muscle and blood sugar.',units:50,dose:'50 units',start:'2026-12-07',length:26,days:[0,4,8,11,15,18,22,25],mixOffsets:[],small:'Tuesday and Friday. 8 shots, the last on 1 January.',color:null},
+  {id:'mots2',name:'MOTS-c course 2',purpose:'For muscle and blood sugar.',units:50,dose:'50 units',start:'2026-12-08',length:25,days:[0,3,7,10,14,17,21,24],mixOffsets:[],small:'Tuesday and Friday. 8 shots, the last on 1 January.',color:null},
   {id:'ta12',name:'Thymosin Alpha-1 course 2',purpose:'To build up your immune system.',units:32,dose:'32 units',start:'2026-12-08',length:39,days:[0,3,7,10,14,17,21,24,28,31,35,38],mixOffsets:[],small:'Tuesday and Friday. 12 shots, the last on 15 January.',color:null},
-  {id:'semax2',name:'Semax course 2',label:'Semax nose spray',purpose:'For brain fog and nerve repair.',units:null,dose:'2 sprays',start:'2026-12-07',length:30,onDays:21,offDays:7,days:'blocks',mixOffsets:[],small:'Nothing after noon. At most 6 sprays a day.',color:null}
+  {id:'semax2',name:'Semax course 2',label:'Semax nose spray',purpose:'For brain fog and nerve repair.',units:null,dose:'2 sprays',start:'2026-12-08',length:30,onDays:21,offDays:7,days:'blocks',mixOffsets:[],small:'Nothing after noon. At most 6 sprays a day.',color:null}
 ].map(p=>Object.assign(p,{start:p.start||PEN_START,end:penAdd(p.start||PEN_START,p.length-1),mixDates:p.mixOffsets.map(n=>penAdd(p.start||PEN_START,n)),throwRule:p.throwOffsets?'After its last dose':'At the next mix or storage limit, whichever comes first'}));
 function penState(p,day) {
   const n=penDays(p.start,day),active=n>=0&&day<=p.end;
