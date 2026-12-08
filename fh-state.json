@@ -1059,15 +1059,15 @@
       {
         "name": "MOTS-c course 2",
         "starts": "2026-12-07",
-        "ends": "2026-12-31",
-        "dose": "50 units Monday and Thursday, 8 shots",
+        "ends": "2027-01-01",
+        "dose": "50 units Tuesday and Friday, 8 shots",
         "penId": "mots2"
       },
       {
         "name": "Thymosin Alpha-1 course 2",
-        "starts": "2026-12-07",
-        "ends": "2027-01-14",
-        "dose": "32 units Monday and Thursday, 12 shots",
+        "starts": "2026-12-08",
+        "ends": "2027-01-15",
+        "dose": "32 units Tuesday and Friday, 12 shots",
         "penId": "ta12"
       },
       {
@@ -1367,7 +1367,7 @@
       },
       "MOTS-c course 2": {
         "say": "MOTS-c",
-        "dose": "50 units Monday and Thursday, 8 shots",
+        "dose": "50 units Tuesday and Friday, 8 shots",
         "doses": [
           "50 units"
         ],
@@ -1379,7 +1379,7 @@
       },
       "Thymosin Alpha-1 course 2": {
         "say": "Thymosin Alpha-1",
-        "dose": "32 units Monday and Thursday, 12 shots",
+        "dose": "32 units Tuesday and Friday, 12 shots",
         "doses": [
           "32 units"
         ],

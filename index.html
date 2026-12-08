@@ -292,6 +292,9 @@ body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--ink);
 .msg-avatar { width:48px; height:48px; border-radius:50%; background:var(--sage); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.05rem; }
 .msg-coach { font-weight:700; font-size:1.05rem; }
 .msg-title { font-size:0.9rem; color:var(--muted); }
+.pen-needed { display:block; color:#8a1c1c; font-size:1.1rem; margin-bottom:0.3rem; }
+.pen-needed-banner { background:#fdecea; color:#8a1c1c; border:2px solid #c0392b; border-radius:12px; padding:0.7rem 0.9rem; font-weight:700; font-size:1.15rem; margin:0 0 0.9rem; }
+.pen-free-banner { background:var(--sage-soft); color:var(--ink); border-radius:12px; padding:0.6rem 0.9rem; font-weight:600; margin:0 0 0.9rem; }
 .protocol-card { background:var(--surface); border-radius:var(--radius); overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.05); }
 .protocol-header { background:var(--sage); color:#fff; padding:1.2rem 1.4rem; }
 .protocol-title { font-size:1.15rem; font-weight:700; }
@@ -2181,8 +2184,8 @@ const PENS = [
   {id:'mots',name:'MOTS-c',purpose:'For muscle and blood sugar.',units:null,dose:'5 mg',length:46,days:[0,7,14,21,28,31,35,38,42,45],mixOffsets:[0,14,28,35,42],throwOffsets:[7,21,31,38,45],color:null},
   {id:'ta1',name:'Thymosin Alpha-1',purpose:'To build up your immune system.',units:null,dose:'1.6 mg',length:39,days:[0,3,7,10,14,17,21,24,28,31,35,38],mixOffsets:[0,21],throwOffsets:[17,38],keep:28,color:null},
   {id:'semax',name:'Semax',label:'Semax nose spray',purpose:'For brain fog and nerve repair.',units:null,dose:'2 sprays',length:42,onDays:14,offDays:14,days:'blocks',mixOffsets:[0,28],throwOffsets:[13,41],color:null},
-  {id:'mots2',name:'MOTS-c course 2',purpose:'For muscle and blood sugar.',units:50,dose:'50 units',start:'2026-12-07',length:25,days:[0,3,7,10,14,17,21,24],mixOffsets:[],small:'Monday and Thursday. 8 shots, the last on 31 December.',color:null},
-  {id:'ta12',name:'Thymosin Alpha-1 course 2',purpose:'To build up your immune system.',units:32,dose:'32 units',start:'2026-12-07',length:39,days:[0,3,7,10,14,17,21,24,28,31,35,38],mixOffsets:[],small:'Monday and Thursday. 12 shots, the last on 14 January.',color:null},
+  {id:'mots2',name:'MOTS-c course 2',purpose:'For muscle and blood sugar.',units:50,dose:'50 units',start:'2026-12-07',length:26,days:[0,4,8,11,15,18,22,25],mixOffsets:[],small:'Tuesday and Friday. 8 shots, the last on 1 January.',color:null},
+  {id:'ta12',name:'Thymosin Alpha-1 course 2',purpose:'To build up your immune system.',units:32,dose:'32 units',start:'2026-12-08',length:39,days:[0,3,7,10,14,17,21,24,28,31,35,38],mixOffsets:[],small:'Tuesday and Friday. 12 shots, the last on 15 January.',color:null},
   {id:'semax2',name:'Semax course 2',label:'Semax nose spray',purpose:'For brain fog and nerve repair.',units:null,dose:'2 sprays',start:'2026-12-07',length:30,onDays:21,offDays:7,days:'blocks',mixOffsets:[],small:'Nothing after noon. At most 6 sprays a day.',color:null}
 ].map(p=>Object.assign(p,{start:p.start||PEN_START,end:penAdd(p.start||PEN_START,p.length-1),mixDates:p.mixOffsets.map(n=>penAdd(p.start||PEN_START,n)),throwRule:p.throwOffsets?'After its last dose':'At the next mix or storage limit, whichever comes first'}));
 function penState(p,day) {
@@ -2281,6 +2284,7 @@ function renderPens(day) {
     const on=!!(day.supps||{})[p.id],time=(day.suppTimes||{})[p.id]||'';
     const style='--pen-color:'+(p.color||'#a1a1a1')+';';
     out+='<div class="supp-tick pen-tick '+(on?'checked':'')+'" style="'+style+'" data-pen="'+p.id+'"'+(p.days==='blocks'?'':' onclick="togglePen(\''+p.id+'\')"')+'>';
+    out+='<strong class="pen-needed">'+(p.days==='blocks'?'Spray needed today':'Injection needed today')+(on?' · done ✓':'')+'</strong>';
     if(s.mixToday)out+='<strong>Mix a new '+(p.days==='blocks'?'vial':'pen')+' today.</strong>';
     if(p.days==='blocks'){
       out+='<div class="supp-tick-name">'+p.label+'</div><p>On week, day '+s.blockDay+' of '+p.onDays+'</p><strong>'+s.sprays+' spray'+(s.sprays===1?'':'s')+' today. On a foggy day, up to 3.</strong>';
@@ -5410,7 +5414,9 @@ function p2Render() {
   let dose='';
   if(p && p2Stack.length===1){
     const st=penState(p,localDayStr());
-    dose='<div class="p2-read" id="peptide-today"><h4>What it is</h4><p>'+p.name+'. '+p.purpose+'</p><h4>How you take it</h4><p>'+(p.days==='blocks'?'A nose spray. Nothing after noon.':'A small shot under your skin, in the pen Christopher prepares for you.')+'</p><h4>Your dose today</h4><p>'+(st.due?st.dose:st.active?'Not due today.' : localDayStr()<p.start?'Your course has not started.':'Your course is finished.')+'</p></div>';
+    const shot=p.days==='blocks'?'Spray':'Injection',doneToday=!!((loadDay().supps||{})[p.id]);
+    const flag=st.due?'<p class="pen-needed-banner">'+(doneToday?shot+' done today ✓':shot+' needed today')+'</p>':st.active&&st.next?'<p class="pen-free-banner">No '+shot.toLowerCase()+' today. Next: '+penDate(st.next,true)+'.</p>':'';
+    dose='<div class="p2-read" id="peptide-today">'+flag+'<h4>What it is</h4><p>'+p.name+'. '+p.purpose+'</p><h4>How you take it</h4><p>'+(p.days==='blocks'?'A nose spray. Nothing after noon.':'A small shot under your skin, in the pen Christopher prepares for you.')+'</p><h4>Your dose today</h4><p>'+(st.due?st.dose:st.active?'Not due today.' : localDayStr()<p.start?'Your course has not started.':'Your course is finished.')+'</p></div>';
   }
   v.innerHTML = back + kicker + title + intro + dose + main;
 }
