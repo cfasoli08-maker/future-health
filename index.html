@@ -256,6 +256,7 @@ body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--ink);
 .p2-tile.wide .nm { font-family:'Cormorant Garamond',serif; font-size:1.7rem; font-weight:600; }
 .p2-tile.wide .more { color:#F3E6B8; margin:0 0 0 auto; }
 .p2-tile.soon .more { color:var(--muted); }
+.p2-tile .p2-due { align-self:flex-start; background:#c0392b; color:#fff; border-radius:8px; padding:0.25rem 0.55rem; font-size:0.85rem; font-weight:700; }
 .p2-lead { background:var(--surface); border-radius:var(--radius); padding:1.3rem 1.3rem; margin-bottom:1rem; box-shadow:0 1px 6px rgba(0,0,0,0.04); font-size:1.02rem; line-height:1.65; }
 .p2-read { background:var(--surface); border-radius:var(--radius); padding:1.4rem 1.35rem; box-shadow:0 1px 6px rgba(0,0,0,0.04); font-size:1.05rem; line-height:1.7; }
 .p2-read p { margin:0 0 0.95rem; }
@@ -599,6 +600,20 @@ function showPage(id, btn) { __pendingNav = { id: id, btn: btn }; }
       <div class="tier-arrow">›</div>
     </button>
     <div class="tier-list" id="food-red"></div>
+
+    <button class="tier-btn tier-amber" onclick="toggleTier('food-cook',this)">
+      <div class="tier-dot"></div>
+      <div><div class="tier-btn-title">Cook something new</div><div class="tier-btn-sub">20 dishes. Tap one to see what you need and the 4 steps.</div></div>
+      <div class="tier-arrow">›</div>
+    </button>
+    <div class="tier-list" id="food-cook"></div>
+
+    <button class="tier-btn tier-amber" onclick="toggleTier('food-sugar',this)">
+      <div class="tier-dot"></div>
+      <div><div class="tier-btn-title">Lower your sugar</div><div class="tier-btn-sub">7 tips that help your sugar</div></div>
+      <div class="tier-arrow">›</div>
+    </button>
+    <div class="tier-list" id="food-sugar"></div>
   </div>
 
   <!-- ══ WINS ══ -->
@@ -674,7 +689,7 @@ function showPage(id, btn) { __pendingNav = { id: id, btn: btn }; }
     <button class="nav-btn" onclick="showPage('food',this)"><div class="nav-icon">🍽️</div><div class="nav-label">Food</div></button>
     <button class="nav-btn" onclick="showPage('wins',this)"><div class="nav-icon">🏆</div><div class="nav-label">Wins</div></button>
     <button class="nav-btn" id="nav-trends" onclick="showPage('trends',this)"><div class="nav-icon">📈</div><div class="nav-label">Trends</div></button>
-    <button class="nav-btn" id="nav-phase2" style="display:none" onclick="showPage('phase2',this)"><div class="nav-icon">🧬</div><div class="nav-label">Phase Two</div></button>
+    <button class="nav-btn" id="nav-phase2" style="display:none" onclick="showPage('phase2',this)"><div class="nav-icon">🧬</div><div class="nav-label">Phase 3 Mexico</div></button>
   </div>
 
   <!-- ══ ENTRY SHEET ══ -->
@@ -744,11 +759,14 @@ const INPUTS = [
     help:'How restful was your sleep? 1 means terrible, tossing and turning all night. 10 means wonderful, you woke up completely refreshed.' },
   { id:'wakeups', icon:'🕑', label:'Night wake-ups', sub:'Times you woke overnight', type:'count',
     help:'How many times did you wake up during the night? Count every time, including bathroom trips. 0 means you slept straight through.' },
-  { id:'wakefeel', icon:'🛏️', label:'How you woke', sub:'Tap all that fit', type:'multi',
+  // 8 Dec 2026. One tap now. Yes saves drymouth, No saves none, the same multi
+  // value as before. The old choices stay in opts so old answers still show.
+  { id:'wakefeel', icon:'🛏️', label:'Did you wake with a dry mouth?', sub:'One tap: Yes or No', type:'multi', oneTap:true,
+    taps:[ { v:'drymouth', label:'Yes' }, { v:'none', label:'No' } ],
     opts:[ { v:'drymouth', label:'Dry mouth' },
            { v:'neckache', label:'Neck headache', small:'A headache at the back of the neck' },
            { v:'groggy',   label:'Groggy', small:'Slow to clear your head' } ],
-    help:'How did you feel when you woke up this morning? Tap every one that fits. If none of them fit, tap None of these. A good morning tells me as much as a bad one.' },
+    help:'When you woke up this morning, was your mouth dry? Tap Yes or No. It saves right away. A good morning tells me as much as a bad one.' },
   // 8 Oct 2026. Her headaches, her mood and her peptides, so we hear them the
   // day they happen. Each one is checked high and low in vitals.js.
   { id:'headache', icon:'🤕', label:'Headache', sub:'0 to 10, tap 0 when there is none', type:'scale', zeroOk:true,
@@ -794,14 +812,15 @@ const INPUTS = [
     help:'Compared to a normal day, how much water did you drink today? Water only. Salt is its own tile now, because they were sharing one button and I could not tell them apart.' },
   { id:'salt', icon:'🧂', label:'Salt', sub:'How much salt today?', type:'hydration', optWord:'salt',
     help:'Compared to a normal day, how much salt did you have today? Count it all: on your food, in your coffee, in your water, and the finger dips. You told me on August 22 that you do all of those, so most days should be usual or more.' },
-  { id:'fullfast', icon:'🍽️', label:'Full fast at supper', sub:'Did a few bites fill you up?', type:'choice',
+  { id:'fullfast', icon:'🍽️', label:'At supper, did a few bites fill you up?', sub:'One tap: Yes or No', type:'choice', oneTap:true,
+    taps:[ { v:'yes', label:'Yes' }, { v:'no', label:'No' } ],
     opts:[ { v:'yes', label:'Yes', small:'Full after only a few bites' },
            { v:'no',  label:'No', small:'I ate my usual amount' } ],
-    help:'At supper tonight, did you feel full after only a few bites? Please tap No on the normal nights too. A normal night tells me as much as a full one.' }
+    help:'At supper tonight, did you feel full after only a few bites? Tap Yes or No. It saves right away. Please tap No on the normal nights too.' }
 ];
 // Old INPUTS stay readable for history. Only these lists can ask for a new entry.
-const MORNING_METRICS = ['sleephours','sleepquality','wakeups','weight','glucose','pulse','bp','mood','kneepain','backpain','fibropain'];
-const EVENING_METRICS = ['energy','glucose','pulse','bp','activity','stress','hydration','salt','headache'];
+const MORNING_METRICS = ['sleephours','sleepquality','wakeups','wakefeel','weight','glucose','pulse','bp','mood','kneepain','backpain','fibropain'];
+const EVENING_METRICS = ['energy','glucose','pulse','bp','activity','stress','hydration','salt','headache','fullfast'];
 const LOG_ORDER_KEY='fh_log_order_v1';
 // From 7852406^: INPUTS order for morning; repeatables then daily IDs at night.
 const OLD_MORNING=['glucose','pulse','bp','weight','sleephours','mood','kneepain','backpain','fibropain'];
@@ -1167,6 +1186,10 @@ function openEntry(id, session, kind) {
       readingTimeControls().replace('Taken earlier?','It happened earlier? Set the time')+
       '<div class="opt-col"><button class="opt-btn bowel-save" onclick="sheetSel.kind=&quot;normal&quot;;saveEntry()">Normal<small>No accident</small></button><button class="opt-btn bowel-save" onclick="sheetSel.kind=&quot;accident&quot;;saveEntry()">Whoosh<small>An accident</small></button></div>';
 
+  } else if (inp.oneTap) {
+    // One tap saves at once. Same value shape as the old Save.
+    const key = inp.type==='multi' ? 'multi' : 'choice';
+    body = `<div class="opt-col">` + inp.taps.map(o => `<button class="opt-btn" onclick="sheetSel.${key}='${o.v}';saveEntry()">${o.label}</button>`).join('') + `</div>`;
   } else if (inp.type==='choice') {
     body = `<div class="opt-col">` + inp.opts.map(o =>
       `<button class="opt-btn" onclick="pickOpt(this,'choice','${o.v}')">${o.label}${o.small ? '<small>' + o.small + '</small>' : ''}</button>`).join('') + `</div>`;
@@ -1184,7 +1207,7 @@ function openEntry(id, session, kind) {
   }
   let priorReadings = '';
   const yday = yesterdayValue(inp.id);
-  const sameAs = (inp.id==='bowel' || yday === null || sheetHasTodayValue(inp.id)) ? '' :
+  const sameAs = (inp.id==='bowel' || inp.oneTap || yday === null || sheetHasTodayValue(inp.id)) ? '' :
     `<button class="same-btn" onclick="useYesterday()">Same as yesterday: <b>${yday.disp}</b></button>`;
   const repeatable = REPEATABLE_IDS.indexOf(inp.id) > -1;
   const sessLog = inp.id==='bowel'?bowelToday(loadDay()):sessionReadings(loadDay(), activeSession, inp.id);
@@ -1222,7 +1245,7 @@ function openEntry(id, session, kind) {
 
     </div>
     <div class="entry-actions">
-    ${inp.id==='bowel'&&kind!=='none'?'':'<button class="save-btn" onclick="saveEntry()">Save ✓</button>'}
+    ${(inp.id==='bowel'&&kind!=='none')||inp.oneTap?'':'<button class="save-btn" onclick="saveEntry()">Save ✓</button>'}
     <button class="cancel-btn" onclick="closeSheet()">Cancel</button>
     <div class="saved-flash" id="saved-flash">Saved 🌿</div>
     </div>`;
@@ -1307,7 +1330,7 @@ function openBowelDetails(id){
   if(!row)return entryError('This movement was removed. Please close this screen.');
   activeInput={id:'boweldetails',type:'details',day};sheetSel={...(row.value||{}),readingId:id};
   sheetDetailsOriginal={...sheetSel};sheetDetailsTouched=new Set();
-  document.getElementById('sheet').innerHTML='<button class="sheet-close" aria-label="Close details" onclick="closeSheet()">×</button><div class="entry-content"><h2>Add details</h2><div id="entry-error" role="alert"></div><p>Only add what you know. Each choice is optional.</p><div class="opt-col">'+BRISTOL.map(b=>'<button class="opt-btn" onclick="pickOpt(this,&quot;type&quot;,'+b.n+')">'+b.label+'</button>').join('')+'</div>'+(row.value.kind==='accident'?'<p>Size</p><div class="opt-col"><button class="opt-btn" onclick="pickOpt(this,&quot;severity&quot;,&quot;Small&quot;)">Small</button><button class="opt-btn" onclick="pickOpt(this,&quot;severity&quot;,&quot;Big&quot;)">Big</button></div><p>Warning</p><div class="opt-col"><button class="opt-btn" onclick="pickOpt(this,&quot;warning&quot;,&quot;With warning&quot;)">With warning</button><button class="opt-btn" onclick="pickOpt(this,&quot;warning&quot;,&quot;No warning&quot;)">No warning</button></div>':'')+'</div><button class="save-btn" onclick="saveBowelDetails()">Save details</button>';
+  const sel=(k,v)=>(sheetSel[k]===v||(k==='severity'&&v==='Small'&&sheetSel[k]==='Mild'))?' sel':'';document.getElementById('sheet').innerHTML='<button class="sheet-close" aria-label="Close details" onclick="closeSheet()">×</button><div class="entry-content"><h2>Add details</h2><div id="entry-error" role="alert"></div><p>Only add what you know. Each choice is optional.</p><div class="opt-col">'+BRISTOL.map(b=>'<button class="opt-btn'+sel('type',b.n)+'" onclick="pickOpt(this,&quot;type&quot;,'+b.n+')">'+b.label+'</button>').join('')+'</div>'+(row.value.kind==='accident'?'<p>Size</p><div class="opt-col"><button class="opt-btn'+sel('severity','Small')+'" onclick="pickOpt(this,&quot;severity&quot;,&quot;Small&quot;)">Small</button><button class="opt-btn'+sel('severity','Big')+'" onclick="pickOpt(this,&quot;severity&quot;,&quot;Big&quot;)">Big</button></div><p>Warning</p><div class="opt-col"><button class="opt-btn'+sel('warning','With warning')+'" onclick="pickOpt(this,&quot;warning&quot;,&quot;With warning&quot;)">With warning</button><button class="opt-btn'+sel('warning','No warning')+'" onclick="pickOpt(this,&quot;warning&quot;,&quot;No warning&quot;)">No warning</button></div>':'')+'</div><button class="save-btn" onclick="saveBowelDetails()">Save details</button>';
   showOverlay();
 }
 function saveBowelDetails(){
@@ -1327,6 +1350,34 @@ function saveBowelDetails(){
   for(const k of ['type','severity','warning'])if(value[k]!=null)row.detailsVersions[k]=saved.iso;
   Object.assign(row.value,value);row.detailsSavedAt=saved.iso;row.disp=displayVal(INPUTS.find(i=>i.id==='bowel'),row.value);
   localStorage.setItem(key,JSON.stringify(day));closeSheet();renderSessions();showSavedReceipt();
+}
+// 8 Dec 2026. Two questions right after she saves a Whoosh, no extra tap.
+// Each answer saves at once into severity or warning, the same way Add details does.
+// The Bowel sheet stays the active sheet, so a second Save still closes it.
+let accidentAsk=null;
+function askAccident(id,day){
+  accidentAsk={id,day,answered:new Set()};
+  document.getElementById('sheet').innerHTML='<div class="entry-content bowel-content"><div class="bowel-header"><div class="sheet-title">Bowel</div><button class="sheet-close" aria-label="Close bowel screen" onclick="closeSheet()">×</button></div><div class="sheet-help">Saved. Two quick taps, if you can.</div><div id="entry-error" role="alert"></div>'+
+    '<div class="sheet-field-label">Small or big?</div><div class="opt-col"><button class="opt-btn" onclick="saveAccidentAnswer(this,&quot;severity&quot;,&quot;Mild&quot;)">Small</button><button class="opt-btn" onclick="saveAccidentAnswer(this,&quot;severity&quot;,&quot;Big&quot;)">Big</button></div>'+
+    '<div class="sheet-field-label">Did you feel it coming?</div><div class="opt-col"><button class="opt-btn" onclick="saveAccidentAnswer(this,&quot;warning&quot;,&quot;With warning&quot;)">Yes</button><button class="opt-btn" onclick="saveAccidentAnswer(this,&quot;warning&quot;,&quot;No warning&quot;)">No</button></div>'+
+    '<div class="saved-flash" id="saved-flash"></div></div>';
+}
+function saveAccidentAnswer(el,key,val){
+  const ask=accidentAsk;
+  if(!ask||activeInput?.id!=='bowel')return;
+  pickOpt(el,key,val);
+  const dayKey='fh_'+ask.day,day=JSON.parse(localStorage.getItem(dayKey)||'{}');
+  const row=SESSION_ORDER.flatMap(sid=>(day[sid]||{}).bowel||[]).find(r=>(r.readingId||r.iso)===ask.id);
+  if(!row||readingIsCancelled({...row,field:'bowel'}))return entryError('This movement was removed. Please close this screen.');
+  const value={readingId:ask.id,[key]:val};
+  const saved=nextRecordStamp(row.detailsSavedAt);
+  try{queueAppRecord('boweldetails',value,saved);}catch(e){return entryError('Your phone could not keep this answer. Please tap it again.');}
+  row.detailsVersions=row.detailsVersions||Object.fromEntries(['type','severity','warning'].filter(k=>row.value?.[k]!=null).map(k=>[k,row.detailsSavedAt||row.iso]));
+  row.detailsVersions[key]=saved.iso;
+  Object.assign(row.value,value);row.detailsSavedAt=saved.iso;row.disp=displayVal(INPUTS.find(i=>i.id==='bowel'),row.value);
+  localStorage.setItem(dayKey,JSON.stringify(day));ask.answered.add(key);renderSessions();
+  if(typeof flushReadingOutbox==='function')flushReadingOutbox();
+  if(ask.answered.has('severity')&&ask.answered.has('warning')){accidentAsk=null;showSavedReceipt();}
 }
 function showSavedReceipt(){
   // Close first. The fixed receipt stays above the tabs for two seconds;
@@ -1941,6 +1992,8 @@ async function saveEntry() {
   readingSaveStatus(entry.readingId,true);
   // A bowel save never holds the sheet open while the sheet is slow. The
   // outbox keeps retrying and Home shows the saving line.
+  // 8 Dec 2026. After a Whoosh, the two questions show on this same screen.
+  if(inp.id==='bowel'&&value.kind==='accident'&&typeof askAccident==='function'){askAccident(entry.readingId,localDayStr(new Date(taken.takenAt||t.iso)));await flushReadingOutbox();return;}
   if(typeof showSavedReceipt==='function')showSavedReceipt();
   await flushReadingOutbox();
 }
@@ -3117,7 +3170,7 @@ const FOOD_RULES = {
     },
     {
       "food": "Plain vinegars",
-      "why": "Vinegar with a meal blunts the sugar rise after it.",
+      "why": "Only a splash, for flavour; vinegar also slows her stomach.",
       "macro": "mixed"
     },
     {
@@ -3127,7 +3180,7 @@ const FOOD_RULES = {
     },
     {
       "food": "Olive oil and vinegar dressing",
-      "why": "Good fat plus vinegar, which blunts the sugar rise.",
+      "why": "Good fat; only a splash of vinegar, for flavour, as it slows her stomach.",
       "macro": "mixed"
     },
     {
@@ -3139,7 +3192,37 @@ const FOOD_RULES = {
       "food": "Protein shake, no added sugar",
       "why": "Easy protein for muscle; a good place to stir in creatine.",
       "macro": "protein"
-    }
+    },
+  // Fruit
+  { food: 'Blackberries', why: 'Low sugar fruit; half a cup.', macro: 'mixed' },
+  { food: 'Lemon and lime', why: 'Flavour with almost no sugar; a squeeze on fish or greens.', macro: 'mixed' },
+  // Vegetables, cooked soft
+  { food: 'Swiss chard', why: 'Cooked soft, almost no sugar; magnesium.', macro: 'mixed' },
+  { food: 'Kale cooked into soup', why: 'Cooked soft in soup, so it is easy on a slow stomach.', macro: 'mixed' },
+  { food: 'Mushrooms', why: 'Cooked soft, almost no sugar.', macro: 'mixed' },
+  { food: 'Eggplant', why: 'Cooked soft, low sugar.', macro: 'mixed' },
+  { food: 'Turnip', why: 'Cooked soft, low sugar.', macro: 'mixed' },
+  { food: 'Leeks', why: 'Cooked soft, low sugar; a side portion.', macro: 'mixed' },
+  { food: 'Fennel', why: 'Cooked soft, low sugar; gentle on the gut.', macro: 'mixed' },
+  { food: 'Bok choy', why: 'Cooked soft, almost no sugar.', macro: 'mixed' },
+  { food: 'Artichoke hearts', why: 'Soft from the jar, low sugar; a few at a time.', macro: 'mixed' },
+  { food: 'Cauliflower, a side', why: 'Cooked soft, low sugar; a side portion, not a big bowl.', macro: 'mixed' },
+  // Proteins
+  { food: 'Trout', why: 'Omega-3 fat and protein for muscle, no sugar.', macro: 'protein' },
+  { food: 'Bison', why: 'Protein for muscle, no sugar.', macro: 'protein' },
+  { food: 'Greek yogurt, plain', why: 'Protein for muscle, little sugar; plain, not the sweet kind.', macro: 'protein' },
+  { food: 'Skyr, plain', why: 'High protein for muscle, little sugar; plain, not the sweet kind.', macro: 'protein' },
+  { food: 'Bone broth', why: 'Warm, soft and easy on a slow stomach; pick a low salt one.', macro: 'protein' },
+  // Nuts and seeds
+  { food: 'Pumpkin seeds', why: 'Magnesium and zinc, low sugar; a small handful, chewed well.', macro: 'mixed' },
+  // Flavour
+  { food: 'Fresh ginger', why: 'No sugar; ginger helps a slow stomach empty.', macro: 'mixed' },
+  { food: 'Lemon zest', why: 'Big flavour with no sugar.', macro: 'mixed' },
+  { food: 'Harissa', why: 'Spicy flavour, no sugar; check the jar for added sugar.', macro: 'mixed' },
+  { food: 'Pesto', why: 'Olive oil, basil and cheese; no sugar.', macro: 'mixed' },
+  { food: 'Chimichurri', why: 'Herbs and olive oil, no sugar.', macro: 'mixed' },
+  { food: 'Tahini', why: 'Sesame paste with good fat and no sugar.', macro: 'mixed' },
+  { food: 'Curry paste with no sugar', why: 'Flavour with no sugar; check the jar, a spoon is enough.', macro: 'mixed' },
   ],
   "yellow": [
     {
@@ -3301,7 +3384,33 @@ const FOOD_RULES = {
       "food": "Spirits",
       "why": "One, with water or soda, never a sweet mixer.",
       "macro": "mixed"
-    }
+    },
+  // Starches: half a cup, at lunch, cooked then chilled and reheated
+  { food: 'Potato salad with olive oil and herbs', why: 'Chilled potato; half a cup at lunch, with a splash of vinegar for flavour.', macro: 'carb' },
+  { food: 'Boiled sweet potato', why: 'Starch; half a cup at lunch, boiled then chilled and reheated.', macro: 'carb' },
+  { food: 'Parboiled rice', why: 'Raises sugar less than plain white rice; half a cup at lunch.', macro: 'carb' },
+  { food: 'Basmati rice, chilled and reheated', why: 'Chilling makes some starch harder to digest; half a cup at lunch.', macro: 'carb' },
+  { food: 'Half rice, half cauliflower rice', why: 'Half the starch of a rice bowl; half a cup of rice at lunch.', macro: 'carb' },
+  { food: 'Wild rice', why: 'More fibre than white rice; half a cup at lunch.', macro: 'carb' },
+  { food: 'Black rice', why: 'More fibre than white rice; half a cup at lunch.', macro: 'carb' },
+  { food: 'Quinoa', why: 'Starch with some protein; half a cup at lunch.', macro: 'carb' },
+  { food: 'Pearl barley, cooked soft', why: 'Slow starch; half a cup at lunch, cooked soft.', macro: 'carb' },
+  { food: 'Buckwheat (kasha)', why: 'Slow starch; half a cup at lunch.', macro: 'carb' },
+  { food: '100% buckwheat soba noodles', why: 'Slower than wheat noodles; half a cup at lunch.', macro: 'carb' },
+  { food: 'Farro', why: 'Slow starch; half a cup at lunch, cooked soft.', macro: 'carb' },
+  { food: 'Bulgur', why: 'Slow starch; half a cup at lunch.', macro: 'carb' },
+  { food: 'Pumpernickel, one slice', why: 'Dense rye raises sugar less than white bread; one slice at lunch, with protein.', macro: 'carb' },
+  { food: 'Celery root mash with a little potato', why: 'Less starch than plain mashed potato; half a cup at lunch.', macro: 'carb' },
+  { food: 'Celery root', why: 'Root with some starch; cooked soft, half a cup.', macro: 'carb' },
+  // Fruit with more sugar
+  { food: 'One mandarin', why: 'Fruit sugar; one small mandarin, with a meal.', macro: 'carb' },
+  { food: 'One kiwi', why: 'Fruit sugar; one kiwi, with a meal.', macro: 'carb' },
+  { food: 'Pomegranate seeds, two spoons', why: 'Sweet; two spoons on yogurt is enough.', macro: 'carb' },
+  { food: 'Passion fruit', why: 'Fruit sugar but lots of fibre; one, with a meal.', macro: 'carb' },
+  // Dairy and salty foods
+  { food: 'Kefir, plain', why: 'Some milk sugar; half a cup, plain, not the sweet kind.', macro: 'protein' },
+  { food: 'Feta', why: 'Protein, almost no sugar, but salty; a sprinkle, while her pressure is high.', macro: 'protein' },
+  { food: 'Capers and olives', why: 'No sugar, but salty; a few, while her pressure is high.', macro: 'mixed' },
   ],
   "red": [
     {
@@ -3493,7 +3602,56 @@ const FOOD_TERMS = {
   'Stevia (pure leaf, a small amount)':['stevia'], 'Diet pop':['diet soda'], 'Splenda and sucralose':['splenda','sucralose'],
   'Refined flour with no ferment':['white flour','refined flour'], 'Restaurant and delivery pizza (here, not in Italy)':['pizza'],
   'Bean soup any source':['bean soup'], 'Corn on the cob':['corn on the cob'], 'Corn and cornmeal':['corn','cornmeal'],
-  'Mango':['mango','mangoes'], 'Legumes':['legume','lentil','beans'], 'Added sugar':['sugar']
+  'Mango':['mango','mangoes'], 'Legumes':['legume','lentil','beans'], 'Added sugar':['sugar'],
+  'Shellfish':['shellfish','shrimp','scallop','mussel','crab'],
+  'Blackberries': ['blackberry', 'blackberries'],
+  'Lemon and lime': ['lemon', 'lime'],
+  'Swiss chard': ['chard', 'swiss chard'],
+  'Kale cooked into soup': ['kale', 'kale soup'],
+  'Mushrooms': ['mushroom'],
+  'Eggplant': ['eggplant', 'aubergine'],
+  'Turnip': ['turnip'],
+  'Leeks': ['leek'],
+  'Fennel': ['fennel'],
+  'Bok choy': ['bok choy', 'bok choi', 'pak choi'],
+  'Artichoke hearts': ['artichoke'],
+  'Cauliflower, a side': ['cauliflower'],
+  'Trout': ['trout'],
+  'Bison': ['bison', 'buffalo'],
+  'Greek yogurt, plain': ['greek yogurt', 'yogurt', 'yoghurt'],
+  'Skyr, plain': ['skyr'],
+  'Bone broth': ['bone broth', 'broth'],
+  'Pumpkin seeds': ['pumpkin seed', 'pepita'],
+  'Fresh ginger': ['ginger', 'fresh ginger'],
+  'Lemon zest': ['lemon zest', 'zest'],
+  'Harissa': ['harissa'],
+  'Pesto': ['pesto'],
+  'Chimichurri': ['chimichurri'],
+  'Tahini': ['tahini', 'sesame paste'],
+  'Curry paste with no sugar': ['curry paste', 'curry'],
+  'Potato salad with olive oil and herbs': ['potato salad'],
+  'Boiled sweet potato': ['sweet potato', 'sweet potatoes', 'yam'],
+  'Parboiled rice': ['parboiled rice', 'converted rice'],
+  'Basmati rice, chilled and reheated': ['basmati'],
+  'Half rice, half cauliflower rice': ['half cauliflower rice', 'rice and cauliflower rice'],
+  'Wild rice': ['wild rice'],
+  'Black rice': ['black rice', 'forbidden rice'],
+  'Quinoa': ['quinoa'],
+  'Pearl barley, cooked soft': ['barley', 'pearl barley'],
+  'Buckwheat (kasha)': ['buckwheat', 'kasha'],
+  '100% buckwheat soba noodles': ['soba'],
+  'Farro': ['farro'],
+  'Bulgur': ['bulgur', 'bulgar', 'tabbouleh'],
+  'Pumpernickel, one slice': ['pumpernickel', 'dark rye'],
+  'Celery root mash with a little potato': ['celery root mash', 'celeriac mash'],
+  'Celery root': ['celery root', 'celeriac'],
+  'One mandarin': ['mandarin', 'clementine', 'tangerine'],
+  'One kiwi': ['kiwi'],
+  'Pomegranate seeds, two spoons': ['pomegranate'],
+  'Passion fruit': ['passion fruit', 'passionfruit'],
+  'Kefir, plain': ['kefir'],
+  'Feta': ['feta'],
+  'Capers and olives': ['caper', 'olives', 'kalamata'],
 };
 function foodMatches(text) {
   const q=String(text||'').toLowerCase().normalize('NFKD').replace(/\bsugar[- ]free\b/g,'').replace(/\b(?:no|without|free of)\s+(?:added\s+)?sugar\b/g,'').replace(/\bpeanut[- ]free\b/g,'');
@@ -3520,13 +3678,272 @@ function mealScore(text){
  return protein?(carb?'mixed':'protein-led'):carb?'carb-led':'mixed';
 }
 function proteinLine(text){return mealScore(text)==='protein-led'?'Protein first. Good.':foodMatches(text).some(x=>x.macro==='carb')?'Keep a full meal. Swap the bread or sweet for eggs, cheese, meat or green vegetables.':'Add eggs, cheese or meat to make it a full meal.';}
+// 8 Dec 2026, plan v3: the starch line, 20 dishes and 7 tips for the food page.
+const FOOD_STARCH_LINE = 'Starch: half a cup, at lunch, cooked then chilled and reheated.';
+const FOOD_DISHES = [
+  {
+    id: 'greek-lemon-chicken',
+    title: 'Greek lemon chicken with new potatoes',
+    need: ['2 chicken thighs', 'half a cup of new potatoes, boiled the day before and chilled', 'a lemon', 'olive oil', 'oregano and garlic'],
+    steps: [
+      'Rub the chicken with olive oil, lemon, oregano and garlic.',
+      'Bake at 400 F for 35 minutes, until soft and cooked through.',
+      'Cut the chilled potatoes in small pieces and warm them in the pan.',
+      'Eat it at lunch with half a cup of potatoes.',
+    ],
+  },
+  {
+    id: 'salmon-black-rice-bowl',
+    title: 'Salmon bowl on black rice',
+    need: ['1 piece of salmon', 'half a cup of black rice, cooked the day before and chilled', 'half an avocado', 'a few slices of cucumber', 'a dash of soy sauce'],
+    steps: [
+      'Bake the salmon at 400 F for 12 minutes, until soft.',
+      'Warm half a cup of the chilled rice.',
+      'Put the salmon on the rice in small pieces.',
+      'Add avocado, cucumber and soy sauce. Eat it at lunch.',
+    ],
+  },
+  {
+    id: 'moroccan-lamb-stew',
+    title: 'Moroccan lamb stew with squash',
+    need: ['1 lb lamb in small pieces', '2 cups of butternut squash in small pieces', '1 can of chopped tomato', 'cumin, cinnamon and ginger', 'fresh herbs'],
+    steps: [
+      'Brown the lamb in olive oil.',
+      'Add the spices, tomato, squash and a cup of water.',
+      'Cover and cook slowly for 90 minutes, until very soft.',
+      'Top with fresh herbs and eat it warm.',
+    ],
+  },
+  {
+    id: 'shakshuka',
+    title: 'Shakshuka: eggs in spiced tomato',
+    need: ['3 eggs', '1 can of chopped tomato', '1 roasted red pepper, peeled', 'cumin and paprika', 'olive oil'],
+    steps: [
+      'Cook the pepper in small pieces in olive oil until soft.',
+      'Add the tomato and spices and simmer 10 minutes.',
+      'Make 3 dips and crack an egg into each.',
+      'Cover and cook until the eggs are set the way you like.',
+    ],
+  },
+  {
+    id: 'mushroom-barley-risotto',
+    title: 'Mushroom barley risotto with parmesan',
+    need: ['half a cup of pearl barley, cooked soft the day before and chilled', '1 cup of mushrooms in small pieces', '1 cup of bone broth', 'butter', 'parmesan'],
+    steps: [
+      'Cook the mushrooms in butter until soft.',
+      'Add the chilled barley and the broth.',
+      'Stir until it is warm and creamy.',
+      'Add parmesan and eat it at lunch.',
+    ],
+  },
+  {
+    id: 'fish-lettuce-cups',
+    title: 'Fish in lettuce cups',
+    need: ['1 piece of white fish', '4 soft lettuce leaves', 'a small side of lime slaw, cut very fine', 'olive oil', 'lime'],
+    steps: [
+      'Cook the fish in olive oil until it flakes and is soft.',
+      'Break the fish into small pieces.',
+      'Spoon it into the lettuce leaves with a squeeze of lime.',
+      'Eat with a small side of the fine lime slaw.',
+    ],
+  },
+  {
+    id: 'thai-shrimp-curry',
+    title: 'Thai shrimp curry on half rice, half cauliflower rice',
+    need: ['10 shrimp', '1 can of coconut milk', '1 spoon of curry paste with no sugar', 'half a cup of rice, cooked the day before and chilled', 'cauliflower rice'],
+    steps: [
+      'Warm the curry paste in a pot, then add the coconut milk.',
+      'Add the shrimp and cook 4 minutes, until pink and tender.',
+      'Warm half a cup of the chilled rice with the cauliflower rice.',
+      'Spoon the curry on top. Eat it at lunch.',
+    ],
+  },
+  {
+    id: 'warm-nicoise',
+    title: 'Warm Nicoise plate',
+    need: ['1 can of tuna', '2 boiled eggs', 'a handful of green beans, cooked soft', 'half a cup of new potatoes, boiled the day before and chilled', 'a few olives', 'a small side of soft lettuce'],
+    steps: [
+      'Cook the green beans until soft.',
+      'Warm the chilled potatoes and cut them in small pieces.',
+      'Put tuna, eggs, green beans, potatoes and olives on a plate.',
+      'Add olive oil and a small side of lettuce. Eat it at lunch.',
+    ],
+  },
+  {
+    id: 'turkey-meatballs',
+    title: 'Turkey meatballs in tomato sauce with zucchini',
+    need: ['1 lb ground turkey', '1 egg', '2 spoons of oat bran', '1 jar of tomato sauce with no sugar', '1 zucchini in small pieces'],
+    steps: [
+      'Mix the turkey, egg and oat bran. Roll small balls.',
+      'Brown the balls in olive oil.',
+      'Add the sauce and zucchini and cover the pan.',
+      'Simmer 20 minutes, until the zucchini is soft.',
+    ],
+  },
+  {
+    id: 'beef-bok-choy-stir-fry',
+    title: 'Beef and bok choy stir fry with parboiled rice',
+    need: ['half a lb of beef in thin small pieces', '2 heads of bok choy', 'fresh ginger and garlic', 'a dash of soy sauce', 'half a cup of parboiled rice, cooked the day before and chilled'],
+    steps: [
+      'Fry the beef fast in hot oil, then take it out.',
+      'Cook the bok choy with ginger and garlic until soft.',
+      'Put the beef back in with the soy sauce.',
+      'Serve on half a cup of warmed rice. Eat it at lunch.',
+    ],
+  },
+  {
+    id: 'chicken-souvlaki',
+    title: 'Chicken souvlaki with tzatziki',
+    need: ['2 chicken thighs in small pieces', 'a lemon and oregano', 'Greek yogurt', 'cucumber, cut very fine', 'garlic'],
+    steps: [
+      'Rub the chicken with lemon, oregano and olive oil.',
+      'Cook it in a pan until soft and cooked through.',
+      'Mix yogurt, fine cucumber and a little garlic.',
+      'Eat the chicken with the tzatziki on top.',
+    ],
+  },
+  {
+    id: 'lemon-herb-cod',
+    title: 'Lemon and herb cod with soft greens',
+    need: ['1 piece of cod', 'a lemon', 'fresh herbs', 'butter', '2 handfuls of spinach or Swiss chard'],
+    steps: [
+      'Put the cod on a tray with butter, lemon and herbs.',
+      'Bake at 400 F for 12 minutes, until soft.',
+      'Cook the greens in butter until soft.',
+      'Eat the cod on the greens.',
+    ],
+  },
+  {
+    id: 'zucchini-feta-frittata',
+    title: 'Zucchini, feta and herb frittata',
+    need: ['5 eggs', '1 zucchini in small pieces', 'a little feta', 'fresh herbs', 'butter'],
+    steps: [
+      'Cook the zucchini in butter until soft.',
+      'Beat the eggs with the herbs.',
+      'Pour the eggs over the zucchini and add the feta.',
+      'Cook on low with a lid until set.',
+    ],
+  },
+  {
+    id: 'egg-fried-rice',
+    title: 'Egg fried rice',
+    need: ['half a cup of basmati rice, cooked the day before and chilled', '2 eggs', '1 green onion in small pieces', 'a little sesame oil', 'a dash of soy sauce'],
+    steps: [
+      'Scramble the eggs in a hot pan until soft, then take them out.',
+      'Fry half a cup of the chilled rice in sesame oil until hot.',
+      'Add the eggs, green onion and soy sauce.',
+      'Stir and eat it at lunch.',
+    ],
+  },
+  {
+    id: 'beef-barley-soup',
+    title: 'Beef barley soup',
+    need: ['1 lb stewing beef in small pieces', '1 carrot and 1 leek in small pieces', '6 cups of bone broth', 'pearl barley, cooked the day before and chilled', 'thyme'],
+    steps: [
+      'Brown the beef, then add the carrot, leek, broth and thyme.',
+      'Simmer 90 minutes, until the beef is soft.',
+      'Put half a cup of the chilled barley in your bowl.',
+      'Pour the hot soup over it. Eat it at lunch.',
+    ],
+  },
+  {
+    id: 'kasha-mushroom-egg',
+    title: 'Kasha with mushrooms and a fried egg',
+    need: ['half a cup of kasha, cooked the day before and chilled', '1 cup of mushrooms in small pieces', 'a little onion', 'butter', '1 egg'],
+    steps: [
+      'Cook the mushrooms and onion in butter until soft.',
+      'Add half a cup of the chilled kasha and warm it.',
+      'Fry the egg the way you like.',
+      'Put the egg on top. Eat it at lunch.',
+    ],
+  },
+  {
+    id: 'lamb-moussaka',
+    title: 'Moussaka with a cauliflower top',
+    need: ['1 lb lean ground lamb', '1 eggplant in small pieces', '1 can of chopped tomato', '1 head of cauliflower, cooked soft and mashed', 'parmesan'],
+    steps: [
+      'Brown the lamb, then add the eggplant and tomato.',
+      'Simmer 20 minutes, until the eggplant is soft.',
+      'Put it in a dish and spread the cauliflower mash on top.',
+      'Add parmesan and bake at 375 F for 30 minutes.',
+    ],
+  },
+  {
+    id: 'smoked-salmon-pumpernickel',
+    title: 'Smoked salmon on pumpernickel',
+    need: ['one thin slice of pumpernickel, kept chilled in the freezer (about half a cup of starch)', 'smoked salmon', 'cream cheese', 'fresh dill'],
+    steps: [
+      'Toast the chilled slice of bread until warm and soft.',
+      'Mix the cream cheese with dill.',
+      'Spread it on the toast and add the salmon in small pieces.',
+      'Eat it at lunch.',
+    ],
+  },
+  {
+    id: 'cottage-cheese-pancakes',
+    title: 'Cottage cheese pancakes with berries',
+    need: ['half a cup of cottage cheese', '2 eggs', '2 spoons of almond flour', 'butter', 'half a cup of raspberries or strawberries'],
+    steps: [
+      'Mix the cottage cheese, eggs and almond flour.',
+      'Melt butter in a pan on medium.',
+      'Cook small pancakes 2 minutes a side, until soft and set.',
+      'Top with the berries.',
+    ],
+  },
+  {
+    id: 'steel-cut-oats',
+    title: 'Steel-cut oats with whey and raspberries',
+    need: ['half a cup of steel-cut oats, cooked soft the day before and chilled', '1 scoop of whey with no added sugar', '1 teaspoon of chia', 'a handful of raspberries', 'a splash of heavy cream'],
+    steps: [
+      'Warm half a cup of the chilled oats with the cream.',
+      'Stir in the whey and the chia.',
+      'Let it sit 2 minutes so it is soft.',
+      'Top with raspberries. Eat it at lunch.',
+    ],
+  },
+];
+const FOOD_TIPS = [
+  {
+    title: 'Walk 10 minutes after each meal',
+    body: 'Moving your muscles pulls sugar out of your blood. A 2016 study by Reynolds looked at adults with type 2 diabetes. A 10 minute walk after each meal lowered sugar more than one 30 minute walk a day. The biggest drop came after supper.',
+  },
+  {
+    title: 'Heel raises while you sit',
+    body: 'If you cannot walk, sit after a meal and lift your heels up and down, slow and steady. A 2022 study by Hamilton found this cut the sugar rise after a meal by about half. That study was in healthy adults who sat a lot, and they did it for hours. A few minutes helps less, but it may still help a little.',
+  },
+  {
+    title: 'Last bite 3 hours before bed',
+    body: 'Food you eat late is still going into your blood while you sleep. A slow stomach makes this last longer. Have your supper early, and finish it 3 hours before bed.',
+  },
+  {
+    title: 'Eat at set times and do not skip',
+    body: 'Have breakfast, lunch and an early supper, plus one snack. When you skip a meal, your liver lets out sugar on its own. Then the next meal makes your sugar jump higher.',
+  },
+  {
+    title: 'Starch only at lunch',
+    body: 'Have starch at lunch, half a cup. Cook it, then keep it chilled, then warm it up. Chilled starch raises sugar a little less. Small studies on rice and potato in adults found a real but small drop.',
+  },
+  {
+    title: 'Muscle is where sugar goes',
+    body: 'Strong muscles soak up sugar from your blood. Physio, the bike and chair stands all make more room for it.',
+  },
+  {
+    title: 'Sleep 7 to 8 hours',
+    body: 'One short night can push your sugar up the next morning. Aim for 7 to 8 hours of sleep.',
+  },
+];
 // END FOOD GUIDE
 
 function renderFoodLists() {
   const chip = f => `<span class="food-chip">${f}</span>`;
   document.getElementById('food-green').innerHTML  = `<div style="padding:0.3rem 0.2rem 0.8rem;">${FOOD_GREEN.map(chip).join('')}</div>`;
-  document.getElementById('food-yellow').innerHTML = `<div style="padding:0.3rem 0.2rem 0.8rem;">${FOOD_YELLOW.map(chip).join('')}</div>`;
+  document.getElementById('food-yellow').innerHTML = `<div style="padding:0.3rem 0.2rem 0.8rem;"><p class="food-hint" style="margin:0 0 0.6rem;">${FOOD_STARCH_LINE}</p>${FOOD_YELLOW.map(chip).join('')}</div>`;
   document.getElementById('food-red').innerHTML    = `<div style="padding:0.3rem 0.2rem 0.8rem;">${FOOD_RED.map(chip).join('')}</div>`;
+  // 8 Dec 2026. Each dish opens to what you need and its 4 steps.
+  const cook=document.getElementById('food-cook');
+  if(cook)cook.innerHTML=FOOD_DISHES.map(d=>`<details class="food-entry-card"><summary><b>${escapeHtml(d.title)}</b></summary><div class="sheet-field-label">What you need</div><ul>${d.need.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')}</ul><div class="sheet-field-label">The 4 steps</div><ol>${d.steps.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')}</ol></details>`).join('');
+  const sugar=document.getElementById('food-sugar');
+  if(sugar)sugar.innerHTML=FOOD_TIPS.map((x,i)=>`<div class="food-entry-card"><b>${i+1}. ${escapeHtml(x.title)}</b><p>${escapeHtml(x.body)}</p></div>`).join('');
 }
 
 let foodSearchLogTimer = null;
@@ -4360,7 +4777,7 @@ function stampInto(id, iso) {
 // The agent writes this every run. Until today the code threw it away and the
 // page showed whatever was last typed into the HTML by hand.
 async function initFocusCard() {
-  try { const r=await fetch('fh-state.json',{cache:'no-store'}); if(r.ok){window.__focusState=await r.json();renderProtocolGuide();} } catch(e) {}
+  try { const r=await fetch('fh-state.json',{cache:'no-store'}); if(r.ok){window.__focusState=await r.json();renderProtocolGuide();if(document.getElementById('supp-ticks'))try{renderSupps();}catch(e){}} } catch(e) {}
   try { const r=await sheetCall({action:'get_card',clientId:currentClientId});
     if(r&&r.success){const card=typeof r.card==='string'?JSON.parse(r.card):r.card;window.__focusCard=card&&Array.isArray(card.items)?card:null;
       const plan=card?.plan,local=window.__focusState?.protocol;
@@ -4848,15 +5265,15 @@ const P2_LIVE = true;    // approved by Christopher 26 Sep 2026
 let p2Stack = [];
 
 const P2 = {
-  id:'root', title:'Phase Two', children:[
+  id:'root', title:'Phase 3 Mexico', children:[
   { id:'peptides', icon:'🧬', title:'What is a peptide?', wide:true, children:[
-    { id:'idea', icon:'✉️', title:'The simple idea', body:`
+  { id:'idea', icon:'✉️', title:'The simple idea', body:`
       <h4>Your body runs on messages</h4>
       <p>Every minute of every day, the cells in your body are talking to each other. One part says "there is damage here". Another says "send help". Another says "make more energy" or "calm down, the danger has passed". Most of those messages are carried by peptides.</p>
       <p>A peptide is a short chain of amino acids, the same building blocks that make up protein. A protein is a long chain, often hundreds of links. A peptide is a short one, usually between two and fifty links. Because it is short, it is small enough to travel through the body and fit exactly into the one lock it was made for.</p>
       <div class="pull">A peptide is a key. Each cell has locks on its surface. When the right key turns the right lock, the cell does one specific job.</div>
       <p>That is what makes peptides different from most pills. A pill often pushes on many things at once. A peptide carries one message to one kind of lock. That is why they tend to be so gentle, and so precise.</p>` },
-    { id:'history', icon:'📜', title:'Where they came from', body:`
+  { id:'history', icon:'📜', title:'Where they came from', body:`
       <h4>You already know one</h4>
       <p>The most famous peptide in the world is insulin, the one you were on until this spring. It was discovered in 1921 in Toronto by Frederick Banting and Charles Best, and it has kept millions of people alive since. Insulin is a peptide. So you have already lived with one for years.</p>
       <h4>A hundred years of science</h4>
@@ -4864,20 +5281,20 @@ const P2 = {
       <p>Today there are more than 80 peptide medicines in use around the world. Some of the best known are for diabetes and weight, like Ozempic. Many more peptides are used by clinics, athletes and people who want to heal and age well, long before they become official medicines.</p>
       <h4>Why they are growing so fast</h4>
       <p>Because they copy what the body already makes, peptides are usually well tolerated. When the body is done with one, it breaks it back down into plain amino acids, the same as it does with food protein.</p>` },
-    { id:'aging', icon:'⏳', title:'Why they matter as we age', body:`
+  { id:'aging', icon:'⏳', title:'Why they matter as we age', body:`
       <h4>The messages get quieter</h4>
       <p>When you were twenty, a small injury healed in days. Now the same thing takes weeks. Nothing is wrong with you. Your body simply makes fewer of its repair messages than it used to, and the cells that receive them hear them less clearly.</p>
       <p>Growth signals, repair signals, immune signals, and the signals that tell muscle to stay strong all fall year by year after about thirty.</p>
-      <div class="pull">The idea behind Phase Two is simple: give your body back some of the messages it used to make on its own, and let it do the repair work it already knows how to do.</div>
-      <p>Nothing here forces your body to do something new. It reminds it how to do what it did well when you were younger.</p>` },
-    { id:'work', icon:'🔑', title:'How they work in you', body:`
+      <div class="pull">The idea behind Phase 3 is simple: give your body back some of the messages it used to make on its own, and let it do the repair work it already knows how to do.</div>
+      <p>Nothing here forces your body to do something new. It may remind it how to do what it did well when you were younger.</p>` },
+  { id:'work', icon:'🔑', title:'How they work in you', body:`
       <h4>Lock and key</h4>
       <p>Each peptide fits a certain lock, called a receptor. Some locks are on your gut lining, some on your tendons, some on your nerves, some on your immune cells. When the peptide arrives, it turns the lock and the cell starts its job: grow a new tiny blood vessel, lay down new tissue, calm swelling, make more energy.</p>
       <h4>Short visits, long results</h4>
       <p>Most peptides only stay in your blood for a short time. But the work they start keeps going for days and weeks. That is why the results usually build slowly and then keep building.</p>
       <h4>Working as a team</h4>
-      <p>Some peptides are better together. One sends the signal to heal, another moves the repair cells to where they are needed. Your protocol is built with that in mind.</p>` },
-    { id:'taken', icon:'💉', title:'How they are taken', body:`
+      <p>Some peptides may work better together. One may send the signal to heal, another may move the repair cells to where they are needed. Your plan is built with that in mind.</p>` },
+  { id:'taken', icon:'💉', title:'How they are taken', body:`
       <h4>Why not a pill?</h4>
       <p>Your stomach is built to break proteins down. Swallow most peptides and your stomach digests them like food before they can do anything.</p>
       <h4>A tiny shot under the skin</h4>
@@ -4885,35 +5302,268 @@ const P2 = {
       <h4>Some go in the nose</h4>
       <p>A few peptides, the ones meant for the brain, work best as a spray in the nose. The inside of the nose sits very close to the brain, so they get there quickly.</p>
       <p>Christopher will prepare everything for you ahead of time and walk you through it in person.</p>` },
-    { id:'yours', icon:'🎯', title:'Why yours were chosen', body:`
+  { id:'yours', icon:'🎯', title:'Why yours were chosen', body:`
       <h4>Built from your own record</h4>
-      <p>Your protocol was not picked from a list of popular peptides. It was built from 200 days of your own numbers, your own words, and the 77 questions you answered.</p>
+      <p>Your plan was not picked from a list of popular peptides. It was built from your own numbers, your own words, and the questions you answered.</p>
       <ul>
-        <li><b>Your gut</b> is nerve damage from diabetes. So there is a peptide aimed at repairing nerves.</li>
-        <li><b>Your lower back and your left knee</b> hurt almost every day. So there are peptides aimed at tendons, ligaments and joints.</li>
-        <li><b>Your gut lining</b> has had twenty hard years. So there is repair aimed there.</li>
-        <li><b>Your muscle and your energy</b> have dropped. So there is one aimed at the cell's power plants.</li>
-        <li><b>Your memory</b>, which you told us you wonder about. So there is one aimed at a clear, sharp head.</li>
-        <li><b>Your immune system</b>, after the infection in March. So there is one aimed at keeping you well.</li>
+        <li><b>Your gut lining</b> has had twenty hard years. So there is repair aimed there: BPC-157 and KPV.</li>
+        <li><b>Your lower back and your left knee</b> hurt a lot. So there are two that work as a team on them: BPC-157 and TB-500.</li>
+        <li><b>Your muscle and your energy</b> have dropped. So there are two aimed at the cell's power plants: MOTS-c and SS-31.</li>
+        <li><b>Your memory</b>, which you told us you wonder about. So there is one aimed at a clear, sharp head: Semax.</li>
+        <li><b>Calm and good sleep.</b> So there is one aimed at a calm mind and better rest: Selank.</li>
+        <li><b>Your immune system</b>, after the infection in March. So there is one aimed at keeping you well: Thymosin Alpha-1.</li>
+        <li><b>Muscle repair.</b> In a study in mice, muscle needed it to mend. So there is one aimed at that: oxytocin.</li>
       </ul>
-      <h4>The same careful way as phase one</h4>
-      <p>One new thing at a time, so we always know what is helping. Your app keeps watching your numbers the whole way.</p>` },
-    { id:'expect', icon:'🌱', title:'What to expect', body:`
+      <h4>Watching the whole way</h4>
+      <p>Your app keeps watching your numbers the whole way, so we can see what is helping.</p>` },
+  { id:'expect', icon:'🌱', title:'What to expect', body:`
       <h4>Repair first, then build</h4>
-      <p>Phase Two starts with repair: tissue, gut lining, nerves. Once your body is healing, it moves to energy and strength. Each step stands on the one before it.</p>
+      <p>Phase 3 starts with repair: tissue, gut lining, a calmer body. As your body heals, it builds up energy and strength. Each step stands on the one before it.</p>
       <h4>Slow, then steady</h4>
-      <p>Most people notice the first changes in the first few weeks, often as less pain or a calmer stomach. The deeper changes, like stronger tissue and more energy, keep building over months.</p>
+      <p>At first, most people notice small things, like less pain or a calmer stomach. Later, the bigger changes, like stronger tissue and more energy, keep building over time.</p>
       <h4>Everyone is different</h4>
-      <p>Some people feel a lot quickly. Some feel little at first and then realise one day that the ache is gone. Your taps in the app are how we will see it, even before you feel it.</p>
-      <div class="pull">The goal is not just less pain. It is a stronger, more capable you at 75 than you were at 70.</div>` }
+      <p>Some people feel a lot quickly. Some feel little at first and then find that the ache is gone. Your taps in the app are how we will see it, even before you feel it.</p>
+      <div class="pull">The goal is not just less pain. It is a stronger, more able you in Mexico and in the years ahead.</div>` }
+]},
+  { id:'ta1', icon:'🛡️', title:'Thymosin Alpha-1', children:[
+  { id:'what', icon:'🔬', title:'What it is', body:`
+      <h4>Your immune system's trainer</h4>
+      <p>Thymosin Alpha-1 is a peptide of 28 amino acids. It is a copy of one your thymus makes. The thymus is a small gland behind your breastbone that trains your immune cells, especially the T-cells that find and fight infections.</p>
+      <h4>Why it matters with age</h4>
+      <p>The thymus is largest in childhood and slowly shrinks as we age. By our seventies, much of it has turned to fat. That is a big part of why older people catch more infections and take longer to fight them off. Thymosin Alpha-1 may give back some of what the thymus used to make.</p>` },
+  { id:'story', icon:'📖', title:'The story', body:`
+      <h4>1977</h4>
+      <p>Thymosin Alpha-1 was discovered in 1977 by Dr. Allan Goldstein, the same scientist whose team later found Thymosin Beta-4, the base of TB-500.</p>
+      <h4>A medicine around the world</h4>
+      <p>It became a medicine called Zadaxin, approved in more than 30 countries. It is used for hepatitis B and C, to help the immune system during serious illness, and to help vaccines work better.</p>
+      <h4>Today</h4>
+      <p>It has been given to many thousands of patients over decades, and it is widely used in healthy aging for immune support.</p>` },
+  { id:'how', icon:'⚙️', title:'How it works', children:[
+    { id:'tcells', icon:'🎖️', title:'Training T-cells', body:`
+        <h4>Ready for action</h4>
+        <p>In lab and animal studies, Thymosin Alpha-1 helped young T-cells mature into fighters that can recognise and clear infections. More trained T-cells means a quicker, stronger response.</p>` },
+    { id:'alarm', icon:'🔔', title:'The early warning system', body:`
+        <h4>Spotting trouble sooner</h4>
+        <p>In lab studies, it worked on the immune cells that first spot a virus or bacteria and raise the alarm. In the same lab studies, it helped them sound that alarm faster and more clearly.</p>` },
+    { id:'balance', icon:'⚖️', title:'Balance, not overdrive', body:`
+        <h4>Smart, not wild</h4>
+        <p>In lab studies, it did not simply rev the immune system up. In lab studies and in people with serious infections, it helped a weak response get stronger and helped an overactive one settle. That balance may be why it has been used safely for so long.</p>` }
   ]},
+  { id:'heals', icon:'✨', title:'What it helps', children:[
+    { id:'infections', icon:'🦠', title:'Fighting infections', body:`
+        <h4>Fewer and shorter</h4>
+        <p>Its main use, in people with hepatitis B and C and other infections: helping the body fight them off.</p>` },
+    { id:'vaccines', icon:'💉', title:'Vaccines working better', body:`
+        <h4>A stronger answer</h4>
+        <p>In older people and people with weaker immune systems, it has been used to help the body respond better to vaccines like the flu shot.</p>` },
+    { id:'aging', icon:'⏳', title:'The aging immune system', body:`
+        <h4>Making up for a smaller thymus</h4>
+        <p>As the thymus shrinks with age, Thymosin Alpha-1 may help make up some of the difference.</p>` },
+    { id:'travel', icon:'✈️', title:'Travel and busy seasons', body:`
+        <h4>Crowds, planes and new places</h4>
+        <p>People use it for trips and at times when there are more germs around and less time to be sick.</p>` }
+  ]},
+  { id:'people', icon:'👥', title:'In people', body:`
+      <h4>Decades of human use</h4>
+      <ul>
+        <li>A registered medicine, Zadaxin, in more than 30 countries.</li>
+        <li>Used in people with hepatitis B and C.</li>
+        <li>Used to help older people respond better to the flu vaccine.</li>
+        <li>Given to many thousands of patients, and known for being well tolerated.</li>
+      </ul>
+      <div class="pull">Of your whole plan, this one has been used as a medicine in people the longest.</div>` },
+  { id:'you', icon:'💚', title:'Why it is for you', body:`
+      <h4>Staying well</h4>
+      <ul>
+        <li><b>Your infection in March.</b> It hit you hard. A stronger immune system helps stop the next one.</li>
+        <li><b>Mexico.</b> Airports, planes and new places mean new germs. This may help your body be ready.</li>
+        <li><b>Your age.</b> At 75 your thymus is much smaller than it was. This may give back some of what it made.</li>
+        <li><b>Everything else.</b> Healing and building strength need a body that is not busy fighting infections.</li>
+      </ul>` },
+  { id:'notice', icon:'📅', title:'What you will notice', body:`
+      <h4>Probably nothing, and that is the point</h4>
+      <p>You are not likely to feel this one working. Its win may be what does not happen: a time with no bad cold or infection, and a trip you enjoy without getting sick.</p>
+      <p>If you do catch something, people often find it is milder and passes faster.</p>
+      <div class="pull">Keep logging how you feel, so Christopher can follow your progress.</div>` },
+  { id:'taken', icon:'💉', title:'How it is taken', body:`
+      <h4>A small shot under the skin</h4>
+      <p>Thymosin Alpha-1 is given as a small shot just under the skin with a very fine, short needle.</p>
+      <p>Christopher will prepare it all for you ahead of time and show you exactly how.</p>` }
+]},
+  { id:'motsc', icon:'🔋', title:'MOTS-c', children:[
+  { id:'what', icon:'🔬', title:'What it is', body:`
+      <h4>A message from your power plants</h4>
+      <p>Inside nearly every cell are tiny power plants called mitochondria. They turn food into the energy that runs your body. They even have their own small set of genes, separate from the rest of you.</p>
+      <p>MOTS-c is a peptide of 16 amino acids made from those power plant genes. It is one of the ways your power plants talk to the rest of your body.</p>
+      <h4>What it is known for</h4>
+      <p>It is called an exercise mimic. In mice, it switched on many of the same things exercise does: better energy use, better sugar handling, and stronger muscle.</p>` },
+  { id:'story', icon:'📖', title:'The story', body:`
+      <h4>California, 2015</h4>
+      <p>MOTS-c was discovered in 2015 by Dr. Changhan David Lee and Dr. Pinchas Cohen at the University of Southern California. It was a real surprise. Nobody thought the power plants of the cell could send their own messages to the body.</p>
+      <h4>The exercise connection</h4>
+      <p>Researchers then found that exercise raises MOTS-c in the blood and in muscle, and that levels fall as we age. It looked like part of the reason exercise is so good for us.</p>
+      <h4>The long-life connection</h4>
+      <p>In Japan, a small change in the MOTS-c gene was found more often in people who lived exceptionally long lives.</p>
+      <h4>Today</h4>
+      <p>It is widely used by people looking for more energy, better stamina and healthier aging.</p>` },
+  { id:'how', icon:'⚙️', title:'How it works', children:[
+    { id:'ampk', icon:'🔌', title:'The exercise switch', body:`
+        <h4>AMPK</h4>
+        <p>Your cells have an energy sensor called AMPK. Exercise flips it on. When it is on, cells burn fuel better, clean out worn parts, and build new power plants. In mice, MOTS-c flipped the same switch.</p>` },
+    { id:'sugar', icon:'🩸', title:'Sugar into muscle', body:`
+        <h4>Helping insulin work</h4>
+        <p>In mice, MOTS-c helped muscle take sugar out of the blood and use it. That made their bodies more sensitive to their own insulin, and it may help your body use its own insulin better too.</p>` },
+    { id:'genes', icon:'🧬', title:'Protecting the cell', body:`
+        <h4>A message into the centre of the cell</h4>
+        <p>In lab dishes, when a cell was under stress, MOTS-c travelled into its centre and switched on genes that protect it and help it cope. It may help cells stay resilient as they age.</p>` }
+  ]},
+  { id:'heals', icon:'✨', title:'What it helps', children:[
+    { id:'muscle', icon:'💪', title:'Muscle and strength', body:`
+        <h4>Staying strong</h4>
+        <p>In studies, older animals given MOTS-c were stronger, ran further and moved better, as if they had been exercising. Holding on to muscle is one of the most important things for staying independent as we age.</p>` },
+    { id:'energy', icon:'⚡', title:'Energy and stamina', body:`
+        <h4>More in the tank</h4>
+        <p>By helping the power plants work better, it may give more steady energy through the day and better stamina for things like walking and stairs.</p>` },
+    { id:'sugar', icon:'📉', title:'Blood sugar', body:`
+        <h4>Better insulin response</h4>
+        <p>In studies in mice it improved how the body handles sugar and responds to insulin, and protected against the sugar problems that come with age and a rich diet.</p>` },
+    { id:'aging', icon:'⏳', title:'Healthy aging', body:`
+        <h4>Why it matters as we age</h4>
+        <p>MOTS-c falls as we get older. Giving some back may support the body's energy system, which is at the heart of aging well.</p>` }
+  ]},
+  { id:'people', icon:'👥', title:'In people', body:`
+      <h4>What we know in humans</h4>
+      <ul>
+        <li>Exercise raises MOTS-c in people's blood and muscle.</li>
+        <li>People tend to have less of it as they age, and some studies found lower levels in people with type 2 diabetes.</li>
+        <li>A form of the MOTS-c gene is linked with exceptionally long life in Japanese people.</li>
+      </ul>
+      <p>Most of the detail of what it does comes from animal studies, and from the many people now using it for energy, strength and healthy aging.</p>` },
+  { id:'you', icon:'💚', title:'Why it is for you', body:`
+      <h4>Exercise, when exercise is hard</h4>
+      <ul>
+        <li><b>Your muscle.</b> You told us your arms and legs have very little muscle, and stairs without a cane or rail are almost impossible. Muscle is what keeps you independent.</li>
+        <li><b>Your back and knee.</b> They make real exercise hard. MOTS-c may give your body some of what exercise gives while the healing happens.</li>
+        <li><b>Your blood sugar.</b> In mice, it worked on the same switch exercise uses, and it may help your muscles take in more sugar from the blood too.</li>
+        <li><b>Your energy.</b> It may support the power plants that make it.</li>
+      </ul>` },
+  { id:'notice', icon:'📅', title:'What you will notice', body:`
+      <h4>What people most often report</h4>
+      <p><b>At first.</b> A little more energy and get-up-and-go.</p>
+      <p><b>Later.</b> Better stamina. Walking further, stairs feeling a bit easier, recovering faster after a busy day.</p>
+      <p><b>Over time.</b> Steadier blood sugar and a body that feels more capable.</p>
+      <div class="pull">Your Energy tap, your Activity tap and your blood sugar are where we will see this.</div>` },
+  { id:'taken', icon:'💉', title:'How it is taken', body:`
+      <h4>A small shot under the skin</h4>
+      <p>MOTS-c is given as a small shot just under the skin with a very fine, short needle.</p>
+      <p>Christopher will prepare it all for you ahead of time and show you exactly how.</p>` }
+]},
+  { id:'ss31', icon:'🔋', title:'SS-31', children:[
+  { id:'what', icon:'🔬', title:'What it is', body:`
+    <h4>A key for your power plants</h4>
+    <p>SS-31 is a very small peptide, only 4 amino acids long. It is so small that it can slip right inside your cells, to the place where your energy is made.</p>
+    <p>Your body has small engines packed into its cells. Their name is <b>mitochondria</b>, and you can think of each one as a little power plant. They take the food you eat and the air you breathe and turn them into the energy that moves your legs, beats your heart and keeps you warm. A muscle cell can have thousands of them.</p>
+    <h4>It goes to one exact spot</h4>
+    <p>Each power plant has an inner wall, folded over and over like a ribbon. That wall is where the energy is made. SS-31 goes straight to that inner wall and sticks to it. Almost no other medicine goes there.</p>
+    <h4>Its other name</h4>
+    <p>As a medicine it is called <b>elamipretide</b>. You may see that name in news stories and studies. It is the same thing.</p>` },
+  { id:'story', icon:'📖', title:'The story', body:`
+    <h4>Two scientists, two cities</h4>
+    <p>SS-31 was made by Dr. Hazel Szeto in New York and Dr. Peter Schiller in Montreal. The "SS" stands for their names, <b>S</b>zeto and <b>S</b>chiller. They were working on peptides for pain, and found something else: a tiny peptide that went straight to the power plants of the cell and protected them.</p>
+    <h4>From the lab to people</h4>
+    <p>For years it was tested in lab cells and in animals. In old mice, it helped tired, aging muscle make energy more like young muscle again. That got a lot of people excited.</p>
+    <p>A company in Boston called Stealth BioTherapeutics then took it into studies in people: people with weak hearts, people with rare inherited muscle illnesses, and people with failing kidney blood flow.</p>
+    <h4>A real medicine</h4>
+    <p>In 2025 the US drug agency, the FDA, approved elamipretide for Barth syndrome. That is a rare inherited illness where the power plants do not work well, and people are weak and tired all the time. It was the first medicine ever approved for it.</p>` },
+  { id:'how', icon:'⚙️', title:'How it works', children:[
+    { id:'wall', icon:'🧱', title:'Holding the inner wall', body:`
+      <h4>A special fat called cardiolipin</h4>
+      <p>The inner wall of each power plant is held together by a special fat called cardiolipin. Think of it as the glue that keeps the energy machines in their places, side by side, so they can work as a team.</p>
+      <p>With age, and with years of high sugar, this glue gets damaged. The machines drift apart and make less energy.</p>
+      <p>SS-31 sticks to cardiolipin and protects it. In lab studies, this helped keep the machines in place and working.</p>` },
+    { id:'spark', icon:'⚡', title:'More energy from the same food', body:`
+      <h4>A better-run power plant</h4>
+      <p>When the energy machines sit close together, they pass energy along smoothly, like a bucket line that does not spill. In lab and animal studies, SS-31 helped the power plants make more energy from the same food and air.</p>` },
+    { id:'smoke', icon:'🌫️', title:'Less smoke', body:`
+      <h4>Cleaner burning</h4>
+      <p>Every power plant makes a little smoke as it works. In the body this smoke is called free radicals. Your body can handle some of it. A leaky, damaged power plant makes too much, and that smoke harms the cell around it.</p>
+      <p>In lab and animal studies, SS-31 cut down this smoke, because a sealed, well-run power plant leaks less.</p>` },
+    { id:'protect', icon:'🛡️', title:'Keeping cells alive', body:`
+      <h4>Stopping the damage early</h4>
+      <p>When a power plant fails badly, it can tell its cell to shut down. In animal studies, SS-31 helped heart, kidney and muscle cells stay alive after damage, such as when blood flow was cut off for a while and then came back.</p>` }
+  ]},
+  { id:'heals', icon:'✨', title:'What it heals', children:[
+    { id:'muscle', icon:'💪', title:'Tired, aging muscle', body:`
+      <h4>Where the excitement started</h4>
+      <p>In a 2013 study in old mice, SS-31 given just once helped their tired muscles make energy almost like young muscle again. The old mice could keep their muscles working longer before they gave out.</p>
+      <p>Later studies in old mice found they could run longer, too.</p>
+      <p>These were mice. In people, the results have been more mixed, and the "In people" tile tells you honestly what happened.</p>` },
+    { id:'heart', icon:'🫀', title:'The heart', body:`
+      <h4>The hardest-working muscle</h4>
+      <p>Your heart never rests, so it is packed with power plants. In old mice, SS-31 helped aging hearts relax and fill better, more like young hearts.</p>
+      <p>In people with weak hearts, it has been tested in several studies. It was safe, and a single drip helped the heart in one small study, but the bigger studies did not show a clear benefit.</p>` },
+    { id:'kidney', icon:'🫘', title:'The kidneys', body:`
+      <h4>Protecting the filters</h4>
+      <p>Your kidneys clean your blood and use a lot of energy to do it. In animals, SS-31 protected the kidneys when their blood flow was cut off and came back.</p>
+      <p>In a 2017 study of people having a narrowed kidney artery opened, those given elamipretide had better blood flow in the kidney afterwards.</p>` },
+    { id:'barth', icon:'🧬', title:'Rare energy illnesses', body:`
+      <h4>Where it became a medicine</h4>
+      <p>Barth syndrome is a rare inherited illness of the power plants. It is mostly in boys and young men. They are weak and very tired.</p>
+      <p>In studies of people with Barth syndrome, those who stayed on elamipretide for a long time could walk farther and grew stronger. That is why the FDA approved it for them in 2025.</p>` },
+    { id:'aging', icon:'⏳', title:'Aging in general', body:`
+      <h4>Power plants and getting older</h4>
+      <p>Many scientists think worn-out power plants are one of the main reasons we slow down as we age. That is why SS-31 is studied so much. In old mice it helped tired muscle and an aging heart. In people, scientists are still finding out how much of that carries over.</p>` }
+  ]},
+  { id:'people', icon:'👥', title:'In people', body:`
+    <h4>The studies in real people</h4>
+    <ul>
+      <li><b>Barth syndrome.</b> Small studies in people with this rare illness. Those who stayed on it for a long time walked farther. The FDA approved it for Barth syndrome in 2025.</li>
+      <li><b>Inherited muscle illness, 2018.</b> 36 adults with mitochondrial myopathy, a rare illness where the power plants in muscle are weak. The higher amount seemed to help people walk farther in a short walking test.</li>
+      <li><b>The big muscle trial, 2023.</b> 218 adults with the same muscle illness. This trial, called MMPOWER-3, <b>missed its main goal</b>. People on SS-31 did not walk farther or feel less tired than people on a dummy shot.</li>
+      <li><b>Weak hearts.</b> Several studies in people with heart failure. It was safe. One small study saw the heart work a little better after a single drip, but the bigger ones did not.</li>
+      <li><b>Kidney arteries, 2017.</b> People having a narrowed kidney artery opened had better kidney blood flow when given it.</li>
+    </ul>
+    <h4>What this means</h4>
+    <p>SS-31 has been given to hundreds of people and is a real medicine for one rare illness. It has been safe in these studies; the most common problem was redness or itching where the shot went in. But the big muscle trial did not prove it builds strength. So the honest word is <b>may</b>: it may help, and your own numbers are how we find out.</p>` },
+  { id:'you', icon:'💚', title:'Why it is for you', body:`
+    <h4>Your energy and your muscles</h4>
+    <ul>
+      <li><b>You have lost muscle, and you tire fast.</b> Your own record shows it.</li>
+      <li><b>Stairs and getting up are hard.</b> Getting out of a chair or up the stairs takes more out of you than it used to. That is the work of tired muscle that is short on energy.</li>
+      <li><b>Years of diabetes.</b> High sugar over many years is hard on the power plants inside your cells.</li>
+    </ul>
+    <h4>Why this one</h4>
+    <p>SS-31 goes right to the place where your energy is made. In old mice, it helped tired muscle make energy like young muscle. In people, the big muscle trial missed its goal, so we are not promising anything.</p>
+    <div class="pull">It may help your muscles get more energy from the food you eat. We will watch your own numbers to see.</div>` },
+  { id:'notice', icon:'📅', title:'What you will notice', body:`
+    <h4>What people report</h4>
+    <p>Not everyone feels SS-31. These are the things people who do feel it most often say.</p>
+    <p><b>At first.</b> Some people feel a little less worn out, or that the tired feeling comes on later than it did.</p>
+    <p><b>Later.</b> Some say getting up from a chair, walking and stairs feel a bit less heavy.</p>
+    <p><b>Over time.</b> Those who do well say they can do more before they need to rest.</p>
+    <p>Some people notice nothing they can feel. That is fine. It is one more reason to keep tapping.</p>
+    <div class="pull">Tap your energy and your mood in your app, even when you feel fine. Those taps are how we see if SS-31 is helping you.</div>` },
+  { id:'taken', icon:'💉', title:'How it is taken', body:`
+    <h4>A tiny needle, a quick pinch</h4>
+    <p>SS-31 goes in with a small shot under the skin. It does not go into a vein or deep down. It only goes into the soft layer just below the surface.</p>
+    <p>The needle is thin and short, a lot like the ones people with diabetes use. Most people feel a quick pinch, and then it is over.</p>
+    <p>You do not have to learn this alone. You and Christopher can go through it side by side until it feels easy.</p>` }
+]},
+  { id:'wolverine', icon:'🦾', title:'Wolverine stack', children:[
+  { id:'together', icon:'🤝', title:'Working together', body:`
+      <h4>Two that work as a team</h4>
+      <p>BPC-157 and TB-500 are a pair. Each one may do a different part of the same job.</p>
+      <p><b>BPC-157 may send the signal to heal.</b> It may tell your body, "fix this spot". In animal studies, it also grew new tiny blood vessels, so more blood could get to the sore spot. Blood brings what the repair needs.</p>
+      <p><b>TB-500 may help move the repair cells.</b> In lab and animal studies, it helped the cells that fix things get to where they are needed, and it kept new tissue soft.</p>
+      <div class="pull">One may call for help. The other may bring the helpers. Together they may do more than either one alone.</div>
+      <p>For you, they are used as a team on your lower back, your left knee and your gut lining.</p>` },
   { id:'bpc157', icon:'🩹', title:'BPC-157', children:[
     { id:'what', icon:'🔬', title:'What it is', body:`
       <h4>Body Protection Compound</h4>
-      <p>BPC-157 is a peptide made of 15 amino acids. It is copied from a small part of a protein that your own stomach makes and keeps in its juices. That protein has one job: protect and repair the lining of the stomach, which faces acid every day of your life.</p>
+      <p>BPC-157 is a peptide made of 15 amino acids. It is copied from a small part of a protein that your own stomach makes and keeps in its juices. That protein has one job: protect and repair the lining of the stomach, which faces acid all through your life.</p>
       <p>The name says it: <b>B</b>ody <b>P</b>rotection <b>C</b>ompound.</p>
       <h4>Why it is unusual</h4>
-      <p>Most peptides fall apart quickly in the body. BPC-157 is remarkably stable. It holds together for many hours even in stomach acid, where almost nothing else survives. That toughness is a big part of why it works so broadly.</p>
+      <p>Most peptides fall apart quickly in the body. BPC-157 is remarkably stable. In lab tests, it held together for many hours even in stomach acid, where almost nothing else survives. That toughness may be a big part of why it works so broadly.</p>
       <h4>What it is known for</h4>
       <p>It is the best known healing peptide in the world. People use it for the gut, tendons, ligaments, muscles, joints, nerves and more. If you hear people talk about a "healing peptide", this is usually the one they mean.</p>` },
     { id:'story', icon:'📖', title:'The story', body:`
@@ -4929,52 +5579,52 @@ const P2 = {
       { id:'vessels', icon:'🩸', title:'New blood supply', body:`
         <h4>Healing needs a road</h4>
         <p>Damaged tissue can only heal if blood reaches it. Blood brings oxygen, food and repair cells. Tendons, ligaments and the discs of the back have very little blood supply, which is why they heal so slowly.</p>
-        <p>BPC-157 switches on a receptor called VEGFR2, the body's main switch for growing new tiny blood vessels. More small vessels means more blood reaching the damaged spot, and faster repair.</p>
-        <p>This also matters for diabetes. High sugar over many years harms the tiny vessels that feed nerves and tissue. BPC-157 works directly on that problem.</p>` },
+        <p>In lab dishes and in rats, BPC-157 switched on a receptor called VEGFR2, the body's main switch for growing new tiny blood vessels. More small vessels means more blood reaching the damaged spot, and faster repair.</p>
+        <p>This may also matter for diabetes. High sugar over many years harms the tiny vessels that feed nerves and tissue. BPC-157 may help with that problem.</p>` },
       { id:'no', icon:'🌬️', title:'Balancing blood flow', body:`
         <h4>Nitric oxide</h4>
         <p>Nitric oxide is a gas your blood vessels make to relax and open up. Too little and tissue is starved. Too much and vessels become leaky and inflamed.</p>
-        <p>BPC-157 helps bring the nitric oxide system back into balance. In studies it helped protect the lining of blood vessels and keep blood flowing well to injured areas.</p>` },
+        <p>In animal studies, BPC-157 helped bring the nitric oxide system back into balance. In animal studies it helped protect the lining of blood vessels and keep blood flowing well to injured areas.</p>` },
       { id:'tendon', icon:'🧵', title:'Rebuilding tendons', body:`
         <h4>More repair cells, working harder</h4>
-        <p>Tendons and ligaments are rebuilt by cells called fibroblasts. BPC-157 helps these cells move into the injury, spread out, and survive while they work.</p>
-        <p>It also increases the number of growth hormone receptors on tendon cells. That makes those cells more responsive to the growth hormone your own body already makes, so they rebuild faster and stronger.</p>` },
+        <p>Tendons and ligaments are rebuilt by cells called fibroblasts. In lab dishes, BPC-157 helped these cells move into the injury, spread out, and survive while they work.</p>
+        <p>In lab dishes, it also raised the number of growth hormone receptors on tendon cells. That may make those cells more responsive to the growth hormone your own body already makes, so they may rebuild faster and stronger.</p>` },
       { id:'gutprotect', icon:'🛡️', title:'Protecting the gut', body:`
         <h4>Its home ground</h4>
-        <p>Because it comes from the stomach's own protection system, the gut is where BPC-157 is strongest. It helps keep the gut lining sealed and healthy, supports the blood supply to the gut wall, and speeds the healing of damage.</p>
-        <p>In studies it also protected the gut against the damage that ibuprofen-type pain pills and alcohol cause.</p>` },
+        <p>Because it comes from the stomach's own protection system, the gut is where its animal research is strongest. In animal studies, it helped keep the gut lining sealed and healthy, supported the blood supply to the gut wall, and sped the healing of damage.</p>
+        <p>In animal studies it also protected the gut against the damage that ibuprofen-type pain pills and alcohol cause.</p>` },
       { id:'calm', icon:'🕊️', title:'Calming inflammation', body:`
         <h4>Swelling down, healing up</h4>
-        <p>Inflammation is the body's alarm. A little is useful. Too much, for too long, damages tissue and causes pain. BPC-157 helps calm excess inflammation while letting healing carry on. Many people notice this first, as less swelling and less ache.</p>` }
+        <p>Inflammation is the body's alarm. A little is useful. Too much, for too long, damages tissue and causes pain. In animal studies, BPC-157 helped calm excess inflammation while letting healing carry on. Many people notice this first, as less swelling and less ache.</p>` }
     ]},
     { id:'heals', icon:'✨', title:'What it heals', children:[
       { id:'gut', icon:'🫄', title:'Gut', body:`
         <h4>The strongest area of its research</h4>
-        <p>In studies BPC-157 healed stomach ulcers, inflamed bowel, leaks between the bowel and the skin, and damage to the throat from acid. It helped the bowel heal after surgery and after part of it was removed. It helped seal a "leaky" gut lining.</p>
+        <p>In animal studies BPC-157 healed stomach ulcers, inflamed bowel, leaks between the bowel and the skin, and damage to the throat from acid. In animal studies, it also helped the bowel heal after surgery and after part of it was removed. In animal studies, it helped seal a "leaky" gut lining.</p>
         <h4>What people report</h4>
-        <p>People with sore stomachs, bloating, reflux and irritable or inflamed bowels often say their gut feels calmer within the first couple of weeks.</p>` },
+        <p>People with sore stomachs, bloating, reflux and irritable or inflamed bowels often say their gut feels calmer early on.</p>` },
       { id:'tendons', icon:'🦿', title:'Tendons and ligaments', body:`
         <h4>Where it became famous</h4>
-        <p>In studies, fully cut Achilles tendons and torn knee ligaments healed faster and came back stronger with BPC-157. This is why athletes and sports clinics use it so widely for sprains, strains, tendon pain and slow injuries that never quite heal.</p>` },
+        <p>In animal studies, fully cut Achilles tendons and torn knee ligaments healed faster and came back stronger with BPC-157. This is why athletes and sports clinics use it so widely for sprains, strains, tendon pain and slow injuries that never quite heal.</p>` },
       { id:'muscle', icon:'💪', title:'Muscle', body:`
         <h4>Crushed, torn and weak muscle</h4>
-        <p>In studies, crushed and torn muscles recovered their strength and function faster. It also helped muscle recover from damage caused by some medicines.</p>` },
+        <p>In animal studies, crushed and torn muscles recovered their strength and function faster. In animal studies, it also helped muscle recover from damage caused by some medicines.</p>` },
       { id:'joints', icon:'🦵', title:'Joints and back', body:`
         <h4>Knees, shoulders, backs</h4>
-        <p>The joints and the spine are held together by ligaments, tendons and discs, all tissues with a poor blood supply that heal slowly. That is exactly where BPC-157 helps most.</p>
+        <p>The joints and the spine are held together by ligaments, tendons and discs, all tissues with a poor blood supply that heal slowly. That is where BPC-157 may help most.</p>
         <p>In a 2021 study of people with knee pain, 14 of 16 had real relief, and many said it lasted six months or longer. People commonly use it for lower back pain, knee pain and recovery after joint surgery, including knee replacements.</p>` },
       { id:'nerves', icon:'⚡', title:'Nerves', body:`
         <h4>Helping nerves reconnect</h4>
-        <p>In studies, cut nerves in the leg reconnected faster and worked better with BPC-157, and it helped recovery after injury to the spinal cord. It also supports the network of nerves in the gut wall and the connection between the gut and the brain.</p>` },
+        <p>In animal studies, cut nerves in the leg reconnected faster and worked better with BPC-157, and it helped recovery after injury to the spinal cord. In animal studies, it also supported the network of nerves in the gut wall and the connection between the gut and the brain.</p>` },
       { id:'bone', icon:'🦴', title:'Bone', body:`
         <h4>Faster mending</h4>
-        <p>In studies, broken bones and gaps in bone healed faster. New blood supply is a big part of this, because bone needs blood to rebuild.</p>` },
+        <p>In animal studies, broken bones and gaps in bone healed faster. New blood supply may be a big part of this, because bone needs blood to rebuild.</p>` },
       { id:'brain', icon:'🧠', title:'Brain and mood', body:`
         <h4>The gut-brain link</h4>
-        <p>In studies BPC-157 helped balance dopamine and serotonin, two of the brain's main messengers for mood, motivation and calm. Many people say they simply feel better and calmer on it. Much of this runs through the gut, which is sometimes called the second brain.</p>` },
+        <p>In animal studies BPC-157 helped balance dopamine and serotonin, two of the brain's main messengers for mood, motivation and calm. Many people say they simply feel better and calmer on it. Much of this may run through the gut, which is sometimes called the second brain.</p>` },
       { id:'organs', icon:'🫀', title:'Liver and organs', body:`
         <h4>Wider protection</h4>
-        <p>In studies it protected the liver, heart and blood vessels from several kinds of damage, including damage from some medicines and from alcohol.</p>` }
+        <p>In animal studies it protected the liver, heart and blood vessels from several kinds of damage, including damage from some medicines and from alcohol.</p>` }
     ]},
     { id:'people', icon:'👥', title:'In people', body:`
       <h4>What has been done in humans</h4>
@@ -4989,19 +5639,19 @@ const P2 = {
     { id:'you', icon:'💚', title:'Why it is for you', body:`
       <h4>Three problems, one peptide</h4>
       <ul>
-        <li><b>Your lower back.</b> You told us it hurts almost all the time, and nothing you take really touches it. Back pain lives in ligaments, tendons and discs, the slow-healing tissues BPC-157 helps most.</li>
+        <li><b>Your lower back.</b> You told us it hurts almost all the time, and nothing you take really touches it. Back pain lives in ligaments, tendons and discs, the slow-healing tissues BPC-157 may help most.</li>
         <li><b>Your left knee.</b> Since your right knee was replaced in June, your left knee has carried you. It is overworked. And your new right knee is still building strength around the joint.</li>
-        <li><b>Your gut.</b> Twenty years of a hard-working, hurting gut. BPC-157 comes from the gut's own protection system. The gut is where it is strongest.</li>
+        <li><b>Your gut lining.</b> Twenty years of a hard-working, hurting gut. BPC-157 comes from the gut's own protection system. The gut is where its research is strongest.</li>
       </ul>
       <h4>And underneath</h4>
-      <p>Years of diabetes harm the tiny blood vessels that feed nerves and tissue. BPC-157 grows new ones. It is the foundation the rest of Phase Two is built on.</p>` },
+      <p>Years of diabetes harm the tiny blood vessels that feed nerves and tissue. In animal studies, BPC-157 grew new ones, and it may help grow new ones in you. It is the foundation the rest of Phase 3 is built on.</p>` },
     { id:'notice', icon:'📅', title:'What you will notice', body:`
       <h4>What people most often report</h4>
-      <p><b>The first week or two.</b> Less swelling and a softer ache. People with a sore gut often notice a calmer stomach and less bloating early.</p>
-      <p><b>Weeks two to four.</b> Pain that was always there starts to fade. Moving, bending and stairs get a little easier.</p>
-      <p><b>Weeks four to eight.</b> This is when tissue is really rebuilding. Many people say this is when they realise they have not thought about the old pain for days.</p>
-      <p><b>After.</b> The repair it starts keeps paying off for months. Many people say the relief lasted long after they stopped.</p>
-      <div class="pull">Keep tapping Back pain, Knee pain and Gut ache in your app, on good days too. We will show you the change in your own numbers.</div>` },
+      <p><b>At first.</b> Less swelling and a softer ache. People with a sore gut often notice a calmer stomach and less bloating early.</p>
+      <p><b>Later.</b> Pain that was always there starts to fade. Moving, bending and stairs get a little easier.</p>
+      <p><b>Over time.</b> This is when tissue is really rebuilding. Many people say this is when they realise they have not thought about the old pain in a long time.</p>
+      <p><b>After.</b> The repair it starts may keep paying off. Many people say the relief lasted long after they stopped.</p>
+      <div class="pull">Keep tapping Back pain and Knee pain in your app, on good days too. We will show you any change in your own numbers.</div>` },
     { id:'taken', icon:'💉', title:'How it is taken', body:`
       <h4>A small shot under the skin</h4>
       <p>BPC-157 is given as a small shot just under the skin, usually in the soft skin of the belly. The needle is very fine and short, like an insulin needle.</p>
@@ -5011,9 +5661,9 @@ const P2 = {
     { id:'what', icon:'🔬', title:'What it is', body:`
       <h4>A copy of a repair protein you already make</h4>
       <p>TB-500 is based on Thymosin Beta-4, a protein found in almost every cell of your body. It is most plentiful in the places where healing happens: in the platelets in your blood and in the fluid of a fresh wound.</p>
-      <p>Thymosin Beta-4 is made of 43 amino acids. TB-500 is built around its most active part, the piece that does the healing work.</p>
+      <p>Thymosin Beta-4 is made of 43 amino acids. TB-500 is built around its most active part, the piece that did the healing work in lab studies.</p>
       <h4>What it is known for</h4>
-      <p>If BPC-157 is the peptide that calls for repair, TB-500 is the one that moves the repair crew. It is known for healing, flexibility and recovery, and it works throughout the whole body rather than just in one spot.</p>` },
+      <p>If BPC-157 is the peptide that may call for repair, TB-500 is the one that may move the repair crew. It is known for healing, flexibility and recovery, and people say it works throughout the whole body rather than just in one spot.</p>` },
     { id:'story', icon:'📖', title:'The story', body:`
       <h4>Washington, 1981</h4>
       <p>Thymosin Beta-4 was discovered in 1981 by Dr. Allan Goldstein's team at George Washington University. They were studying the thymus, the small gland behind the breastbone that trains the immune system, and found this protein among the others it makes.</p>
@@ -5026,25 +5676,25 @@ const P2 = {
     { id:'how', icon:'⚙️', title:'How it works', children:[
       { id:'move', icon:'🏃', title:'Moving repair cells', body:`
         <h4>Getting the crew to the job</h4>
-        <p>Inside every cell is a scaffolding called actin. It lets the cell change shape and crawl from place to place. TB-500 controls this scaffolding.</p>
-        <p>By doing that, it helps repair cells, stem cells and the cells that build new skin and tissue travel to where the damage is, and settle in to work. Healing is not only about the signal to heal. The workers have to arrive, and TB-500 gets them there.</p>` },
+        <p>Inside every cell is a scaffolding called actin. It lets the cell change shape and crawl from place to place. In lab dishes, TB-500 controlled this scaffolding.</p>
+        <p>In lab and animal studies, it helped repair cells, stem cells and the cells that build new skin and tissue travel to where the damage is, and settle in to work. Healing is not only about the signal to heal. The workers have to arrive, and TB-500 may help get them there.</p>` },
       { id:'vessels', icon:'🩸', title:'New blood vessels', body:`
         <h4>Feeding the repair</h4>
-        <p>Like BPC-157, TB-500 helps grow new small blood vessels into damaged tissue. More blood means more oxygen and more repair material where it is needed. The two peptides do this by different routes, which is one reason they work so well together.</p>` },
+        <p>In animal studies, like BPC-157, TB-500 helped grow new small blood vessels into damaged tissue. More blood means more oxygen and more repair material where it is needed. The two peptides do this by different routes, which is why they are often used together.</p>` },
       { id:'calm', icon:'🕊️', title:'Calming inflammation', body:`
         <h4>Turning the alarm down</h4>
-        <p>TB-500 lowers the signals that keep inflammation burning. Long-running inflammation is behind a lot of the stiffness and aching that comes with age. Turning it down lets tissue heal instead of staying sore.</p>` },
+        <p>In lab and animal studies, TB-500 lowered the signals that keep inflammation burning. Long-running inflammation is behind a lot of the stiffness and aching that comes with age. Turning it down lets tissue heal instead of staying sore.</p>` },
       { id:'scar', icon:'🧶', title:'Less scar, more flexibility', body:`
         <h4>Healing that moves</h4>
-        <p>When tissue heals badly, it lays down stiff scar tissue. That is part of why old injuries feel tight. In studies, Thymosin Beta-4 helped tissue heal with less scarring, so it stays soft and flexible. Many people notice this as moving more freely.</p>` }
+        <p>When tissue heals badly, it lays down stiff scar tissue. That is part of why old injuries feel tight. In animal studies, Thymosin Beta-4 helped tissue heal with less scarring, so it stays soft and flexible. Many people notice this as moving more freely.</p>` }
     ]},
-    { id:'helps', icon:'✨', title:'What it helps', children:[
+    { id:'heals', icon:'✨', title:'What it helps', children:[
       { id:'tendons', icon:'🦿', title:'Tendons, ligaments and muscle', body:`
         <h4>Its best known use</h4>
-        <p>Athletes use TB-500 to recover from tendon, ligament and muscle injuries, and from the everyday wear of training. It helps tissue repair and keeps it flexible while it does.</p>` },
+        <p>Athletes use TB-500 to recover from tendon, ligament and muscle injuries, and from the normal wear of training. In animal studies, it helped tissue repair and stay flexible while it did.</p>` },
       { id:'joints', icon:'🦵', title:'Joints and back', body:`
         <h4>Stiffness and old injuries</h4>
-        <p>Stiff joints, a sore back, and old injuries that never fully settled are some of the most common reasons people use it. Because it works through the whole body, it can help in more than one place at a time.</p>` },
+        <p>Stiff joints, a sore back, and old injuries that never fully settled are some of the most common reasons people use it. Because it goes all through the body, it may help in more than one place at a time.</p>` },
       { id:'skin', icon:'🌸', title:'Skin and wounds', body:`
         <h4>Where the human research is</h4>
         <p>Thymosin Beta-4 has been tested in people on skin sores and wounds that would not heal, and helped some close faster. Many users also mention better skin, hair and nails.</p>` },
@@ -5053,10 +5703,10 @@ const P2 = {
         <p>As eye drops, Thymosin Beta-4 has been through human trials for dry eye and for damage to the clear front of the eye, where it helped the surface heal and feel more comfortable.</p>` },
       { id:'heart', icon:'🫀', title:'Heart and blood vessels', body:`
         <h4>Protecting the heart</h4>
-        <p>In a well known study published in the journal Nature, Thymosin Beta-4 helped protect heart muscle after a heart attack and helped it repair. It also supports the health of blood vessels, which diabetes wears down over the years.</p>` },
+        <p>In a well known study in mice, published in the journal Nature, Thymosin Beta-4 helped protect heart muscle after a heart attack and helped it repair. In mice, it also helped blood vessels, which diabetes wears down over the years.</p>` },
       { id:'hair', icon:'💇', title:'Hair', body:`
         <h4>A happy side effect</h4>
-        <p>In studies Thymosin Beta-4 encouraged hair to grow, and some people notice thicker hair while using it.</p>` }
+        <p>In studies in mice, Thymosin Beta-4 encouraged hair to grow, and some people notice thicker hair while using it.</p>` }
     ]},
     { id:'people', icon:'👥', title:'In people', body:`
       <h4>What has been done in humans</h4>
@@ -5066,26 +5716,324 @@ const P2 = {
         <li><b>Safety.</b> It has been given into the vein of healthy volunteers in a safety study and was well tolerated.</li>
       </ul>
       <h4>What people say</h4>
-      <p>Athletes, weekend warriors and older people with sore bodies report faster recovery, less stiffness, and old aches easing. It is almost always talked about together with BPC-157, as a team.</p>` },
+      <p>Athletes, active people and older people with sore bodies report faster recovery, less stiffness, and old aches easing. It is almost always talked about together with BPC-157, as a team.</p>` },
     { id:'you', icon:'💚', title:'Why it is for you', body:`
       <h4>BPC-157's partner</h4>
-      <p>BPC-157 sends the signal to heal. TB-500 moves the workers there and keeps the new tissue soft and flexible. Together they cover more ground than either one alone.</p>
+      <p>BPC-157 may send the signal to heal. TB-500 may move the workers there and keep the new tissue soft and flexible. Together they may cover more ground than either one alone.</p>
       <ul>
-        <li><b>Your back and both knees.</b> The stiffness, the old wear, and the extra load your left knee has carried since June.</li>
-        <li><b>Your whole body at once.</b> You do not have one injury. You have wear in many places after 75 years. TB-500 works everywhere, not only where it goes in.</li>
-        <li><b>Your blood vessels.</b> Years of diabetes wear them down. TB-500 supports them.</li>
+        <li><b>Your back and your left knee.</b> The stiffness, the old wear, and the extra load your left knee has carried since June.</li>
+        <li><b>Your whole body at once.</b> You do not have one injury. You have wear in many places after 75 years. TB-500 may work all through the body, not only where it goes in.</li>
+        <li><b>Your blood vessels.</b> Years of diabetes wear them down. In animal studies, TB-500 helped blood vessels, and it may help yours too.</li>
       </ul>` },
     { id:'notice', icon:'📅', title:'What you will notice', body:`
       <h4>What people most often report</h4>
-      <p><b>The first couple of weeks.</b> Less stiffness, especially first thing in the morning.</p>
-      <p><b>Weeks two to six.</b> Moving more freely. Recovering faster after a busy day on your feet.</p>
+      <p><b>At first.</b> Less stiffness.</p>
+      <p><b>Later.</b> Moving more freely. Recovering faster after a busy day on your feet.</p>
       <p><b>Over time.</b> Old aches that had become part of life starting to fade. Some people notice better skin, hair and nails along the way.</p>
-      <div class="pull">It works hand in hand with BPC-157, so the changes you feel will come from both of them together.</div>` },
+      <div class="pull">It is used hand in hand with BPC-157, so the changes you feel may come from both of them together.</div>` },
     { id:'taken', icon:'💉', title:'How it is taken', body:`
       <h4>A small shot under the skin</h4>
-      <p>TB-500 is given as a small shot just under the skin, in the same way as BPC-157, with a very fine, short needle. It is needed less often than BPC-157.</p>
+      <p>TB-500 is given as a small shot just under the skin, in the same way as BPC-157, with a very fine, short needle.</p>
       <p>Christopher will prepare it all for you ahead of time, ready to use, and show you exactly how.</p>` }
+  ]}
+]},
+  { id:'semax', icon:'💡', title:'Semax', children:[
+  { id:'what', icon:'🔬', title:'What it is', body:`
+      <h4>A small peptide for the brain</h4>
+      <p>Semax is a peptide of 7 amino acids. It is built from a small piece of a natural brain hormone called ACTH, with the hormone effect removed and three amino acids added to make it last longer.</p>
+      <h4>What it is known for</h4>
+      <p>A clearer head, better focus and memory, and protecting brain cells. In Russia it is a registered medicine.</p>` },
+  { id:'story', icon:'📖', title:'The story', body:`
+      <h4>Moscow, 1980s</h4>
+      <p>Semax was developed at the Institute of Molecular Genetics of the Russian Academy of Sciences in Moscow. Scientists were looking for a way to protect and support the brain without any hormone side effects.</p>
+      <h4>A medicine in Russia</h4>
+      <p>It is on Russia's official list of vital and essential medicines. Doctors there use it for recovery after stroke, for memory and thinking problems, and for problems with the nerve of the eye.</p>
+      <h4>Today</h4>
+      <p>Outside Russia it is widely used by people who want a sharper, clearer mind, better focus and more mental energy.</p>` },
+  { id:'how', icon:'⚙️', title:'How it works', children:[
+    { id:'bdnf', icon:'🌱', title:'Brain growth factor', body:`
+        <h4>BDNF, fertilizer for the brain</h4>
+        <p>BDNF is a natural substance the brain uses to grow and protect nerve cells and build new connections between them. It is central to memory and learning, and it falls with age. In rats, Semax raised BDNF, and the receptors that respond to it came back in one part of the brain, the memory part.</p>` },
+    { id:'messengers', icon:'📡', title:'Brain messengers', body:`
+        <h4>Dopamine and serotonin</h4>
+        <p>In rats, Semax helped balance dopamine and serotonin, messengers that shape focus, motivation and mood. People often describe this as feeling more awake, engaged and positive.</p>` },
+    { id:'protect', icon:'🛡️', title:'Protecting brain cells', body:`
+        <h4>Help under stress</h4>
+        <p>In rats and in lab dishes, Semax helped brain cells survive stress, including times when they get less oxygen. This is why it is used after strokes. In rats, it also calmed inflammation in the brain.</p>` }
   ]},
+  { id:'heals', icon:'✨', title:'What it helps', children:[
+    { id:'memory', icon:'🧠', title:'Memory and focus', body:`
+        <h4>A sharper mind</h4>
+        <p>Its most common use: memory, attention, learning and staying focused for longer.</p>` },
+    { id:'clarity', icon:'☀️', title:'Mental energy', body:`
+        <h4>Lifting the fog</h4>
+        <p>People often say the fog lifts. Thinking feels quicker and clearer, and tasks feel less tiring.</p>` },
+    { id:'mood', icon:'🙂', title:'Mood', body:`
+        <h4>Brighter days</h4>
+        <p>Through dopamine and serotonin, many people notice a lift in mood and motivation.</p>` },
+    { id:'stroke', icon:'🩺', title:'Stroke recovery', body:`
+        <h4>Its medical use</h4>
+        <p>In Russia it is used to help people recover after a stroke, protecting brain cells and supporting the brain as it rewires.</p>` }
+  ]},
+  { id:'people', icon:'👥', title:'In people', body:`
+      <h4>Used as a medicine</h4>
+      <p>Semax has been studied in people in Russia for decades. Studies found better recovery after stroke and better attention and memory. It has been used by many patients there as a registered medicine.</p>
+      <h4>What people say</h4>
+      <p>Users commonly describe clearer thinking, better focus, better memory and more mental energy, often early on.</p>` },
+  { id:'you', icon:'💚', title:'Why it is for you', body:`
+      <h4>A clear, sharp head</h4>
+      <ul>
+        <li><b>Your memory.</b> You told us you sometimes wonder about it. Semax is aimed at memory and the health of brain cells.</li>
+        <li><b>Your focus and energy.</b> A clearer head makes life easier.</li>
+        <li><b>Your nerves.</b> In rats, Semax raised this growth factor, which may help nerves, not only in the brain.</li>
+        <li><b>No needle.</b> It goes in the nose.</li>
+      </ul>` },
+  { id:'notice', icon:'📅', title:'What you will notice', body:`
+      <h4>This is often the one you feel first</h4>
+      <p><b>At first.</b> Many people notice feeling more awake, alert and clear-headed.</p>
+      <p><b>Later.</b> Better focus, finding words and names more easily, getting more done.</p>
+      <p><b>Over time.</b> It may support the brain's long-term health.</p>
+      <div class="pull">Your Energy tap is where we will see this.</div>` },
+  { id:'taken', icon:'👃', title:'How it is taken', body:`
+      <h4>A spray in the nose</h4>
+      <p>No needle. Semax is a spray in the nose. The inside of the nose sits very close to the brain, so it gets where it is needed quickly.</p>
+      <p>Christopher will prepare it for you and show you how.</p>` }
+]},
+  { id:'selank', icon:'🕊️', title:'Selank', children:[
+  { id:'what', icon:'🔬', title:'What it is', body:`
+    <h4>A calming peptide</h4>
+    <p>Selank is a peptide made of 7 amino acids. It is used to bring calm, ease worry and help the mind stay clear under stress.</p>
+    <h4>Copied from your immune system</h4>
+    <p>It is built from a tiny piece of your own body called tuftsin. Tuftsin is a short peptide that breaks off from one of your immune proteins. Scientists added 3 more amino acids to the end, so it would last longer in the body and reach the brain.</p>
+    <h4>Calm, but not sleepy</h4>
+    <p>Many calming pills make you foggy, slow or sleepy, and some are hard to stop. In the studies, Selank calmed worry without making people foggy or slow. That is what makes it special.</p>` },
+  { id:'story', icon:'📖', title:'The story', body:`
+    <h4>Moscow, 1990s</h4>
+    <p>Selank was made by scientists at the Institute of Molecular Genetics in Moscow, part of the Russian Academy of Sciences, working with a Moscow institute that studies medicines.</p>
+    <h4>A sister to Semax</h4>
+    <p>Semax is a name you have heard before. It came from the same Moscow institute. Semax was made to sharpen the mind. Selank was made to calm it. That is why the two are so often used side by side.</p>
+    <h4>Approved where it was made</h4>
+    <p>Russia approved Selank as a medicine for worry and anxiety. It is sold there as drops for the nose.</p>
+    <h4>Honest about the research</h4>
+    <p>Most of the studies on Selank were done in Russia, by Russian scientists, and many were published only in Russian. There have not been big studies of it in America or Europe yet.</p>` },
+  { id:'how', icon:'⚙️', title:'How it works', children:[
+    { id:'gaba', icon:'🌊', title:'The brain\u2019s calm signal', body:`
+      <h4>Turning down the noise</h4>
+      <p>Your brain has its own calm signal, called GABA. It is like the brake pedal for a racing mind. Many worry pills push hard on that brake.</p>
+      <p>In lab and rat studies, Selank gently changed how brain cells use GABA, more like a soft touch on the brake than slamming it. That may be why it calms without making people sleepy.</p>` },
+    { id:'enkephalin', icon:'😌', title:'Keeping the feel-good messages', body:`
+      <h4>Enkephalins</h4>
+      <p>Your body makes its own small comfort messengers called enkephalins. They ease pain and stress. Normally they are broken down very fast.</p>
+      <p>In lab studies using human blood, Selank slowed down how fast they were broken down, so the body's own comfort lasts longer.</p>` },
+    { id:'mood', icon:'🌤️', title:'Balancing mood messengers', body:`
+      <h4>Serotonin and friends</h4>
+      <p>In rat studies, Selank helped balance serotonin and other brain messengers that shape mood and calm.</p>` },
+    { id:'bdnf', icon:'🌱', title:'Feeding brain cells', body:`
+      <h4>Brain fertilizer</h4>
+      <p>BDNF is a natural growth signal that helps brain cells stay healthy and make new links. In rats, Selank raised BDNF in the part of the brain used for memory. Semax does this too, which is one more reason they pair well.</p>` }
+  ]},
+  { id:'heals', icon:'✨', title:'What it heals', children:[
+    { id:'worry', icon:'💭', title:'Worry and anxiety', body:`
+      <h4>Its main job</h4>
+      <p>In Russian studies of people with long-lasting worry, Selank eased worry about as well as a common calming pill, but without the sleepiness. People also said they felt less tired and worn down.</p>` },
+    { id:'sleep', icon:'😴', title:'Better sleep', body:`
+      <h4>A quieter mind lets you rest</h4>
+      <p>When worry goes down, sleep often comes easier and lasts longer. Selank is not a sleeping pill, and the studies looked at worry more than sleep. Better sleep is something many people report, often because their mind finally stops racing.</p>` },
+    { id:'stress', icon:'🧘', title:'A clear mind under stress', body:`
+      <h4>Calm and still sharp</h4>
+      <p>Many calming pills dull your thinking. In rat studies, Selank helped the animals learn and remember better, even under stress. People using it often say they feel calm and clear at the same time.</p>` },
+    { id:'mood2', icon:'🌤️', title:'A steadier mood', body:`
+      <h4>Fewer ups and downs</h4>
+      <p>In the Russian studies, people on Selank were less tense and less easily upset. Many people say they feel more like themselves.</p>` },
+    { id:'immune', icon:'🛡️', title:'The immune system', body:`
+      <h4>Its family roots</h4>
+      <p>Because Selank comes from tuftsin, a piece of an immune protein, scientists have looked at its effect on the immune system too. In lab and mouse studies, it helped balance immune signals. This part is still early.</p>` }
+  ]},
+  { id:'people', icon:'👥', title:'In people', body:`
+    <h4>Who took it, and what they found</h4>
+    <ul>
+      <li><b>Worry and anxiety, 2008.</b> A Russian study of 62 people with long-lasting worry and nervous tiredness. Selank eased worry about as well as a common calming pill. People on Selank also felt less tired, and it did not make them sleepy.</li>
+      <li><b>Worry and anxiety, 2015.</b> Another Russian study of 70 people with anxiety. Selank helped, and worked well alongside a calming pill.</li>
+    </ul>
+    <h4>Honest about the research</h4>
+    <p>These studies were done in Russia and were small. Most of what we know about how it works comes from lab and rat studies. Big studies in other countries have not been done yet. In the studies so far, people did not report getting hooked on it, and side effects were few and mild.</p>
+    <h4>What people say</h4>
+    <p>Many people say the same things: a calmer mind, less worry, and easier sleep, without feeling drugged.</p>` },
+  { id:'you', icon:'💚', title:'Why it is for you', body:`
+    <h4>Calm and rest</h4>
+    <ul>
+      <li><b>Your sleep is broken.</b> Your record shows you wake up and do not get the deep rest you need. A calmer mind can help sleep come easier and last longer.</li>
+      <li><b>You worry.</b> Worry wears you out and keeps your mind busy when you want to rest. Calming worry is the main thing Selank was made for.</li>
+      <li><b>Your body is healing.</b> Good sleep is when your body does much of its repair. Better rest helps everything else in Phase 3 work.</li>
+    </ul>
+    <h4>A team with Semax</h4>
+    <p>Semax is for a clear, sharp head. Selank is for a calm one. Together they aim for a mind that is both clear and at peace.</p>
+    <div class="pull">It may help you feel calmer and sleep better, without feeling foggy. Your taps will show us.</div>` },
+  { id:'notice', icon:'📅', title:'What you will notice', body:`
+    <h4>The changes people describe</h4>
+    <p><b>At first.</b> A quieter mind. Many people say worries feel smaller and they stop going round and round.</p>
+    <p><b>Later.</b> Falling asleep gets easier, and sleep holds better. Waking up feels less tense.</p>
+    <p><b>Over time.</b> A steadier mood. Stress still comes, but it does not knock you down as hard, and your mind stays clear.</p>
+    <p>Not everyone feels it the same way. Some feel it quickly, some slowly, and some only notice it when they look back.</p>
+    <div class="pull">Tap your sleep quality, sleep hours, wake-ups and stress in your app, on the easy days as well as the hard ones. Bit by bit, those taps show us if Selank is bringing you calm.</div>` },
+  { id:'taken', icon:'👃', title:'How it is taken', body:`
+    <h4>A soft mist, no needle</h4>
+    <p>Selank is a nose spray, just like Semax. Your nose is a short path to your brain, so a soft mist lands close to where Selank does its work. No needle at all.</p>
+    <p>If you can use Semax, you already know how. Christopher can set it up and try it with you, step by step, so nothing is a guess.</p>` }
+]},
+  { id:'oxytocin', icon:'🤝', title:'Oxytocin', children:[
+  { id:'what', icon:'🔬', title:'What it is', body:`
+    <h4>Your body's own bonding hormone</h4>
+    <p>Oxytocin is a small peptide, only 9 amino acids long. Your own brain makes it. It is often called the bonding hormone, because it rises when a mother holds her new baby and when people hug or share a warm moment.</p>
+    <h4>More than a feeling</h4>
+    <p>For a long time, people thought oxytocin was only about birth, nursing a baby and closeness. Now scientists know it travels all over the body in the blood. Muscles, bones and the parts of the brain that handle hunger all have places where it can land.</p>
+    <h4>Nothing strange</h4>
+    <p>This is not a new chemical. It is the very same thing your body already makes, just given as a gentle mist so a little more of it reaches you.</p>` },
+  { id:'story', icon:'📖', title:'The story', body:`
+    <h4>The first hormone built by hand</h4>
+    <p>In 1953, an American scientist named Dr. Vincent du Vigneaud worked out what oxytocin was made of, then built it in his lab, piece by piece. It was the first time anyone had ever made a hormone like this from scratch.</p>
+    <p>It was such a big step that he won the Nobel Prize for it.</p>
+    <h4>A medicine for mothers</h4>
+    <p>For many years, doctors used oxytocin to help babies be born and to slow bleeding after birth. Hospitals all over the world still use it that way.</p>
+    <h4>A surprise about muscle</h4>
+    <p>In 2014, scientists in California found something new. In mice, muscle needed oxytocin to repair itself, and older mice had less of it in their blood than young mice. That opened a whole new chapter in its story.</p>` },
+  { id:'how', icon:'⚙️', title:'How it works', children:[
+    { id:'messenger', icon:'📨', title:'A messenger in the blood', body:`
+      <h4>Made in the brain, sent everywhere</h4>
+      <p>Oxytocin is made deep in the brain and sent out into the blood. From there it reaches cells all over the body. Cells that have the right "lock" for it, called a receptor, listen to its message.</p>` },
+    { id:'stemcells', icon:'🌱', title:'Waking up repair cells', body:`
+      <h4>Muscle has its own repair crew</h4>
+      <p>Tucked along each muscle are resting repair cells, called muscle stem cells. When muscle is hurt or worn, they wake up, multiply and build new muscle.</p>
+      <p>In the 2014 mouse study, these repair cells had locks for oxytocin. When oxytocin landed, it helped switch them on. When the scientists blocked it in young mice, their muscle repaired poorly.</p>` },
+    { id:'hunger', icon:'🧠', title:'Hunger signals', body:`
+      <h4>Hunger and fullness</h4>
+      <p>Oxytocin also reaches the parts of the brain that decide when you feel hungry and when you feel full. In studies in men, a nose spray of oxytocin lowered how much they ate at a meal.</p>
+      <p>For you, that is something to watch out for, not a goal. The "Why it is for you" tile explains.</p>` }
+  ]},
+  { id:'heals', icon:'✨', title:'What it heals', children:[
+    { id:'repair', icon:'💪', title:'Muscle repair', body:`
+      <h4>Where the new interest started</h4>
+      <p>In a 2014 study in mice, muscle could not repair well without oxytocin. When the scientists gave oxytocin to old mice, their hurt muscle healed much more like young muscle.</p>
+      <p>These were mice. It has not yet been tested this way in people.</p>` },
+    { id:'aging', icon:'⏳', title:'Aging muscle', body:`
+      <h4>Less of it with age</h4>
+      <p>In that same study, older mice had less oxytocin in their blood than young ones. Mice born without oxytocin lost muscle sooner as they aged.</p>
+      <p>That is why scientists wonder if a little more oxytocin could help aging muscle hold on. In people, this is still a question, not an answer.</p>` },
+    { id:'bone', icon:'🦴', title:'Bones', body:`
+      <h4>Bone builders</h4>
+      <p>In a 2009 study in mice, oxytocin helped the cells that build bone. Mice without it had weaker bones. This is early mouse work, so it is a hope, not a promise.</p>` },
+    { id:'appetite', icon:'🍽️', title:'Appetite', body:`
+      <h4>The part to be careful with</h4>
+      <p>In two studies in men, a nose spray of oxytocin lowered how much they ate at a meal. For many people that is the reason they try it.</p>
+      <p>For you it is the opposite. You need more food, not less. So with oxytocin, your meals stay on schedule, hungry or not.</p>` }
+  ]},
+  { id:'people', icon:'👥', title:'In people', body:`
+    <h4>Who took it, and what they found</h4>
+    <ul>
+      <li><b>Mothers and babies.</b> Oxytocin has been used by doctors for many years to help with birth. It is one of the best known hormones there is.</li>
+      <li><b>Appetite, 2015.</b> A study by Dr. Elizabeth Lawson in Boston, in 25 men. After a nose spray of oxytocin, the men took in less food at the next meal than after a dummy spray, mostly less fatty food.</li>
+      <li><b>Appetite, 2016.</b> A study by Dr. Matthias Thienel in Germany, in men of normal weight and men with obesity. The nose spray lowered how much they ate, and the effect was stronger in the men with obesity.</li>
+    </ul>
+    <h4>Honest about the research</h4>
+    <p>The muscle and bone findings come from mice. The appetite studies were small and in men only. Women were not studied in them. In these studies the nose spray was well tolerated.</p>` },
+  { id:'you', icon:'💚', title:'Why it is for you', body:`
+    <h4>Your muscles</h4>
+    <ul>
+      <li><b>You have lost muscle.</b> Your own record shows it, and getting up and climbing stairs is harder than it used to be.</li>
+      <li><b>Repair slows with age.</b> In mice, muscle needed oxytocin to repair, and older mice had less of it. A little more of your body's own hormone may help your muscle repair.</li>
+    </ul>
+    <h4>Your appetite: the one thing to watch</h4>
+    <p>In two small studies in men, oxytocin lowered how much they ate at a meal. You already eat too little on many days, and your weight is low. So the rule with oxytocin is simple: <b>eat on schedule even when you are not hungry.</b></p>
+    <div class="pull">Food first, always. Eat on schedule even when you are not hungry, and keep tapping your meals and your weight so we can see that you are eating enough.</div>` },
+  { id:'notice', icon:'📅', title:'What you will notice', body:`
+    <h4>What to look for</h4>
+    <p><b>At first.</b> Most people feel little at all. Meals may feel harder to finish. If they do, eat anyway, right on schedule.</p>
+    <p><b>Later.</b> If it helps your muscles, getting up from a chair and moving around may feel a little easier.</p>
+    <p><b>Over time.</b> We hope to see your strength hold or grow, and your weight keep going up.</p>
+    <p>Some people notice nothing they can feel. That is fine. Your taps will tell the story.</p>
+    <div class="pull">Tap your meals and your weight in your app, even on the days you feel fine. If your weight dips, tell Christopher the same day.</div>` },
+  { id:'taken', icon:'👃', title:'How it is taken', body:`
+    <h4>A gentle mist in the nose</h4>
+    <p>Oxytocin is a nose spray. No needle at all. The inside of your nose is soft and thin, so the mist soaks in quickly and some of it finds its way toward the brain.</p>
+    <p>It works much like a saline spray for a stuffy nose. Christopher can show you how and try it with you until it feels easy.</p>` }
+]},
+  { id:'kpv', icon:'🌿', title:'KPV', children:[
+  { id:'what', icon:'🔬', title:'What it is', body:`
+    <h4>A tiny calming piece</h4>
+    <p>KPV is one of the smallest peptides there is: just 3 amino acids. Its name is simply their three letters, <b>K</b>, <b>P</b> and <b>V</b>.</p>
+    <h4>Cut from a calming hormone</h4>
+    <p>Your body makes a hormone called <b>alpha-MSH</b>. One of its jobs is to calm inflammation, the body's alarm. KPV is the last 3 pieces of alpha-MSH, the end that does much of the calming.</p>
+    <h4>Calm without the tan</h4>
+    <p>Alpha-MSH also helps give skin its color. KPV does not carry that part, so it does not darken the skin. It keeps the calming part only.</p>` },
+  { id:'story', icon:'📖', title:'The story', body:`
+    <h4>A hormone with two jobs</h4>
+    <p>Alpha-MSH was found in the 1950s. At first, scientists knew it for skin color. Later they saw it could also calm swelling and inflammation.</p>
+    <h4>The smallest piece that works</h4>
+    <p>In 1989, Dr. James Lipton and his team in Texas found that the very end of alpha-MSH, just 3 amino acids, could still calm inflammation in lab animals. That tiny end is KPV.</p>
+    <h4>A gut peptide</h4>
+    <p>In 2008, a team in Atlanta led by Dr. Guillaume Dalmasso and Dr. Didier Merlin showed that the gut lining has a special door that lets KPV in. In mice with an inflamed bowel, KPV calmed it. Since then, KPV has been studied mostly for the gut.</p>` },
+  { id:'how', icon:'⚙️', title:'How it works', children:[
+    { id:'door', icon:'🚪', title:'A door into the gut lining', body:`
+      <h4>PepT1, the little-peptide door</h4>
+      <p>The cells lining your bowel have a door called PepT1. Its normal job is to carry tiny bits of digested food inside. KPV is small enough to slip through that same door.</p>
+      <p>In lab cells and mice, this let KPV get right inside the lining, where the inflammation is.</p>` },
+    { id:'alarm', icon:'🔕', title:'Turning down the alarm', body:`
+      <h4>Quieting the alarm switch</h4>
+      <p>Inside an inflamed cell, a master switch called NF-kB keeps sounding the alarm. In lab studies, KPV turned that switch down, so the cell sent out fewer alarm signals.</p>` },
+    { id:'calm', icon:'🕊️', title:'Fewer swelling signals', body:`
+      <h4>Less fire in the lining</h4>
+      <p>In mice with an inflamed bowel, KPV lowered the signals that cause swelling and drew fewer inflammatory cells into the bowel wall. The lining stayed calmer and healthier.</p>` }
+  ]},
+  { id:'heals', icon:'✨', title:'What it heals', children:[
+    { id:'lining', icon:'🛡️', title:'An inflamed gut lining', body:`
+      <h4>Its home ground</h4>
+      <p>In studies in mice with an inflamed bowel, KPV by mouth calmed the inflammation, the bowel wall was less swollen, and the mice lost less weight.</p>
+      <p>These were mice and lab cells. It has not been tested this way in people yet.</p>` },
+    { id:'watery', icon:'💧', title:'Watery stool and accidents', body:`
+      <h4>When the lining is upset</h4>
+      <p>An irritated, inflamed bowel lining can push water out instead of taking it in. That can mean loose, watery stool and urgent trips that come on fast.</p>
+      <p>KPV is aimed at that kind of upset lining. Calming it may help stool firm up and the rush ease.</p>` },
+    { id:'skin', icon:'🌸', title:'Skin', body:`
+      <h4>Calming red, sore skin</h4>
+      <p>Because alpha-MSH calms the skin too, KPV has been tested on skin cells in the lab. It calmed their alarm signals there as well. This is lab work only.</p>` },
+    { id:'notgreasy', icon:'🧈', title:'What it is not for', body:`
+      <h4>Greasy stool is a different problem</h4>
+      <p>Pale, greasy stool that floats comes from fat not being broken down, not from an inflamed lining. KPV is not for that. It is for the watery kind.</p>` }
+  ]},
+  { id:'people', icon:'👥', title:'In people', body:`
+    <h4>Honest about the research</h4>
+    <p>Almost all of what we know about KPV comes from lab cells and mice. There have not been proper published studies of KPV in people yet.</p>
+    <ul>
+      <li><b>Mice, 2008.</b> Dr. Dalmasso's team in Atlanta. Mice with an inflamed bowel were given KPV in their water. Their bowels were much less inflamed.</li>
+      <li><b>Mice, 2008.</b> A team in Germany led by Dr. Kannengiesser. KPV also calmed bowel inflammation in mice.</li>
+      <li><b>Lab cells.</b> In human gut and skin cells grown in the lab, KPV turned down alarm signals.</li>
+    </ul>
+    <h4>What people say</h4>
+    <p>People who use KPV for the gut most often say their bowel feels calmer and their stool more settled. These are personal reports, not studies.</p>` },
+  { id:'you', icon:'💚', title:'Why it is for you', body:`
+    <h4>Your gut</h4>
+    <ul>
+      <li><b>Watery stool and accidents.</b> Your record shows loose, watery stool and accidents that come on fast. That is the kind of upset lining KPV is aimed at.</li>
+      <li><b>Your gut lining has been through a lot.</b> Years of diabetes and the infection in March are hard on the gut.</li>
+      <li><b>Food has to stay in.</b> You need every bit of your food. A calmer gut can keep more of it in, so it can feed you.</li>
+    </ul>
+    <h4>A team with BPC-157</h4>
+    <p>BPC-157 helps rebuild the gut lining. KPV helps calm the fire in it. Together they aim for a gut that is both healed and quiet.</p>
+    <div class="pull">It may help calm your gut and settle watery stool. It is not for greasy stool. Your taps will show us.</div>` },
+  { id:'notice', icon:'📅', title:'What you will notice', body:`
+    <h4>The changes to look for</h4>
+    <p><b>At first.</b> Some people notice less cramping and less rushing.</p>
+    <p><b>Later.</b> Stool may start to firm up, with fewer watery trips and fewer accidents.</p>
+    <p><b>Over time.</b> A calmer gut you can trust more, so you can go out with less worry.</p>
+    <p>If your stool turns greasy or pale, that is a different problem, so tell Christopher.</p>
+    <div class="pull">Tap your stool and any accidents in your app, on the good days too. Those taps show us if KPV is calming your gut.</div>` },
+  { id:'taken', icon:'💊', title:'How it is taken', body:`
+    <h4>By mouth, no needle</h4>
+    <p>KPV is taken by mouth. It does not need a shot. That fits, because it travels down to the gut, right where it does its work, and the gut lining has its own door to let it in.</p>
+    <p>Christopher can set it out for you so it is easy, with nothing to guess.</p>` }
+]},
+  // Shown only while ARA-290 course 2 runs (last day 1 January 2027). See p2Shown.
+  { id:'finishing', icon:'🌿', title:'Phase 2 (finishing)', children:[
   { id:'ara290', icon:'🌿', title:'Ara-290', children:[
     { id:'what', icon:'🔬', title:'What it is', body:`
       <h4>The repair part of a hormone</h4>
@@ -5157,202 +6105,7 @@ const P2 = {
       <h4>A small shot under the skin</h4>
       <p>Ara-290 is given as a small shot just under the skin, with a very fine, short needle, for a set course and then it stops.</p>
       <p>Christopher will prepare it all for you ahead of time and show you exactly how.</p>` }
-  ]},
-  { id:'motsc', icon:'🔋', title:'MOTS-c', children:[
-    { id:'what', icon:'🔬', title:'What it is', body:`
-      <h4>A message from your power plants</h4>
-      <p>Inside nearly every cell are tiny power plants called mitochondria. They turn food into the energy that runs your body. They even have their own small set of genes, separate from the rest of you.</p>
-      <p>MOTS-c is a peptide of 16 amino acids made from those power plant genes. It is one of the ways your power plants talk to the rest of your body.</p>
-      <h4>What it is known for</h4>
-      <p>It is called an exercise mimic. It switches on many of the same things exercise does: better energy use, better sugar handling, and stronger muscle.</p>` },
-    { id:'story', icon:'📖', title:'The story', body:`
-      <h4>California, 2015</h4>
-      <p>MOTS-c was discovered in 2015 by Dr. Changhan David Lee and Dr. Pinchas Cohen at the University of Southern California. It was a real surprise. Nobody thought the power plants of the cell could send their own messages to the body.</p>
-      <h4>The exercise connection</h4>
-      <p>Researchers then found that exercise raises MOTS-c in the blood and in muscle, and that levels fall as we age. It looked like part of the reason exercise is so good for us.</p>
-      <h4>The long-life connection</h4>
-      <p>In Japan, a small change in the MOTS-c gene was found more often in people who lived exceptionally long lives.</p>
-      <h4>Today</h4>
-      <p>It is widely used by people looking for more energy, better stamina and healthier aging.</p>` },
-    { id:'how', icon:'⚙️', title:'How it works', children:[
-      { id:'ampk', icon:'🔌', title:'The exercise switch', body:`
-        <h4>AMPK</h4>
-        <p>Your cells have an energy sensor called AMPK. Exercise flips it on. When it is on, cells burn fuel better, clean out worn parts, and build new power plants. MOTS-c flips the same switch.</p>` },
-      { id:'sugar', icon:'🩸', title:'Sugar into muscle', body:`
-        <h4>Helping insulin work</h4>
-        <p>MOTS-c helps muscle take sugar out of the blood and use it. That makes the body more sensitive to its own insulin, which is exactly what type 2 diabetes needs.</p>` },
-      { id:'genes', icon:'🧬', title:'Protecting the cell', body:`
-        <h4>A message into the centre of the cell</h4>
-        <p>When a cell is under stress, MOTS-c travels into its centre and switches on genes that protect it and help it cope. It helps cells stay resilient as they age.</p>` }
-    ]},
-    { id:'helps', icon:'✨', title:'What it helps', children:[
-      { id:'muscle', icon:'💪', title:'Muscle and strength', body:`
-        <h4>Staying strong</h4>
-        <p>In studies, older animals given MOTS-c were stronger, ran further and moved better, as if they had been exercising. Holding on to muscle is one of the most important things for staying independent as we age.</p>` },
-      { id:'energy', icon:'⚡', title:'Energy and stamina', body:`
-        <h4>More in the tank</h4>
-        <p>By helping the power plants work better, it gives more steady energy through the day and better stamina for things like walking and stairs.</p>` },
-      { id:'sugar', icon:'📉', title:'Blood sugar', body:`
-        <h4>Better insulin response</h4>
-        <p>In studies it improved how the body handles sugar and responds to insulin, and protected against the sugar problems that come with age and a rich diet.</p>` },
-      { id:'aging', icon:'⏳', title:'Healthy aging', body:`
-        <h4>Why it matters as we age</h4>
-        <p>MOTS-c falls as we get older. Giving some back is one way to support the body's energy system, which is at the heart of aging well.</p>` }
-    ]},
-    { id:'people', icon:'👥', title:'In people', body:`
-      <h4>What we know in humans</h4>
-      <ul>
-        <li>Exercise raises MOTS-c in people's blood and muscle.</li>
-        <li>People tend to have less of it as they age, and some studies found lower levels in people with type 2 diabetes.</li>
-        <li>A form of the MOTS-c gene is linked with exceptionally long life in Japanese people.</li>
-      </ul>
-      <p>Most of the detail of what it does comes from animal studies, and from the many people now using it for energy, strength and healthy aging.</p>` },
-    { id:'you', icon:'💚', title:'Why it is for you', body:`
-      <h4>Exercise, when exercise is hard</h4>
-      <ul>
-        <li><b>Your muscle.</b> You told us your arms and legs have very little muscle, and stairs without a cane or rail are almost impossible. Muscle is what keeps you independent.</li>
-        <li><b>Your back and knee.</b> They make real exercise hard. MOTS-c gives your body some of what exercise gives while the healing happens.</li>
-        <li><b>Your blood sugar.</b> It helps your muscles pull sugar out of the blood.</li>
-        <li><b>Your energy.</b> It supports the power plants that make it.</li>
-      </ul>` },
-    { id:'notice', icon:'📅', title:'What you will notice', body:`
-      <h4>What people most often report</h4>
-      <p><b>The first couple of weeks.</b> A little more energy and get-up-and-go.</p>
-      <p><b>Weeks two to six.</b> Better stamina. Walking further, stairs feeling a bit easier, recovering faster after a busy day.</p>
-      <p><b>Over time.</b> Steadier blood sugar and a body that feels more capable.</p>
-      <div class="pull">Your Stairs tap and your Energy tap are where we will see this.</div>` },
-    { id:'taken', icon:'💉', title:'How it is taken', body:`
-      <h4>A small shot under the skin</h4>
-      <p>MOTS-c is given as a small shot just under the skin with a very fine, short needle. It is not needed every day.</p>
-      <p>Christopher will prepare it all for you ahead of time and show you exactly how.</p>` }
-  ]},
-  { id:'semax', icon:'💡', title:'Semax', children:[
-    { id:'what', icon:'🔬', title:'What it is', body:`
-      <h4>A small peptide for the brain</h4>
-      <p>Semax is a peptide of 7 amino acids. It is built from a small piece of a natural brain hormone called ACTH, with the hormone effect removed and three amino acids added to make it last longer.</p>
-      <h4>What it is known for</h4>
-      <p>A clearer head, better focus and memory, and protecting brain cells. In Russia it is a registered medicine.</p>` },
-    { id:'story', icon:'📖', title:'The story', body:`
-      <h4>Moscow, 1980s</h4>
-      <p>Semax was developed at the Institute of Molecular Genetics of the Russian Academy of Sciences in Moscow. Scientists were looking for a way to protect and support the brain without any hormone side effects.</p>
-      <h4>A medicine in Russia</h4>
-      <p>It is on Russia's official list of vital and essential medicines. Doctors there use it for recovery after stroke, for memory and thinking problems, and for problems with the nerve of the eye.</p>
-      <h4>Today</h4>
-      <p>Outside Russia it is widely used by people who want a sharper, clearer mind, better focus and more mental energy.</p>` },
-    { id:'how', icon:'⚙️', title:'How it works', children:[
-      { id:'bdnf', icon:'🌱', title:'Brain growth factor', body:`
-        <h4>BDNF, fertilizer for the brain</h4>
-        <p>BDNF is a natural substance the brain uses to grow and protect nerve cells and build new connections between them. It is central to memory and learning, and it falls with age. Semax raises BDNF and the receptors that respond to it.</p>` },
-      { id:'messengers', icon:'📡', title:'Brain messengers', body:`
-        <h4>Dopamine and serotonin</h4>
-        <p>Semax helps balance dopamine and serotonin, messengers that shape focus, motivation and mood. People often describe this as feeling more awake, engaged and positive.</p>` },
-      { id:'protect', icon:'🛡️', title:'Protecting brain cells', body:`
-        <h4>Help under stress</h4>
-        <p>Semax helps brain cells survive stress, including times when they get less oxygen. This is why it is used after strokes. It also calms inflammation in the brain.</p>` }
-    ]},
-    { id:'helps', icon:'✨', title:'What it helps', children:[
-      { id:'memory', icon:'🧠', title:'Memory and focus', body:`
-        <h4>A sharper mind</h4>
-        <p>Its most common use: memory, attention, learning and staying focused for longer.</p>` },
-      { id:'clarity', icon:'☀️', title:'Mental energy', body:`
-        <h4>Lifting the fog</h4>
-        <p>People often say the fog lifts. Thinking feels quicker and clearer, and tasks feel less tiring.</p>` },
-      { id:'mood', icon:'🙂', title:'Mood', body:`
-        <h4>Brighter days</h4>
-        <p>Through dopamine and serotonin, many people notice a lift in mood and motivation.</p>` },
-      { id:'stroke', icon:'🩺', title:'Stroke recovery', body:`
-        <h4>Its medical use</h4>
-        <p>In Russia it is used to help people recover after a stroke, protecting brain cells and supporting the brain as it rewires.</p>` }
-    ]},
-    { id:'people', icon:'👥', title:'In people', body:`
-      <h4>Used as a medicine</h4>
-      <p>Semax has been studied in people in Russia for decades. Studies found better recovery after stroke and better attention and memory. It has been used by many patients there as a registered medicine.</p>
-      <h4>What people say</h4>
-      <p>Users commonly describe clearer thinking, better focus, better memory and more mental energy, often within the first few days.</p>` },
-    { id:'you', icon:'💚', title:'Why it is for you', body:`
-      <h4>A clear, sharp head</h4>
-      <ul>
-        <li><b>Your memory.</b> You told us you sometimes wonder about it. Semax is aimed at memory and the health of brain cells.</li>
-        <li><b>Your focus and energy.</b> A clearer head makes every day easier.</li>
-        <li><b>Your nerves.</b> The growth factor it raises helps nerves, not only in the brain.</li>
-        <li><b>No needle.</b> It goes in the nose.</li>
-      </ul>` },
-    { id:'notice', icon:'📅', title:'What you will notice', body:`
-      <h4>This is often the one you feel first</h4>
-      <p><b>The first few days.</b> Many people notice feeling more awake, alert and clear-headed.</p>
-      <p><b>The first weeks.</b> Better focus, finding words and names more easily, getting more done.</p>
-      <p><b>Over time.</b> Supporting the brain's long-term health.</p>
-      <p>Because it wakes the mind up, it is used earlier in the day, not at bedtime.</p>
-      <div class="pull">Your Energy and clarity tap is where we will see this.</div>` },
-    { id:'taken', icon:'👃', title:'How it is taken', body:`
-      <h4>A spray in the nose</h4>
-      <p>No needle. Semax is a spray in the nose. The inside of the nose sits very close to the brain, so it gets where it is needed quickly.</p>
-      <p>Christopher will prepare it for you and show you how.</p>` }
-  ]},
-  { id:'ta1', icon:'🛡️', title:'Thymosin Alpha-1', children:[
-    { id:'what', icon:'🔬', title:'What it is', body:`
-      <h4>Your immune system's trainer</h4>
-      <p>Thymosin Alpha-1 is a peptide of 28 amino acids. It is a copy of one your thymus makes. The thymus is a small gland behind your breastbone that trains your immune cells, especially the T-cells that find and fight infections.</p>
-      <h4>Why it matters with age</h4>
-      <p>The thymus is largest in childhood and slowly shrinks as we age. By our seventies, much of it has turned to fat. That is a big part of why older people catch more infections and take longer to fight them off. Thymosin Alpha-1 gives back some of what the thymus used to make.</p>` },
-    { id:'story', icon:'📖', title:'The story', body:`
-      <h4>1977</h4>
-      <p>Thymosin Alpha-1 was discovered in 1977 by Dr. Allan Goldstein, the same scientist whose team later found Thymosin Beta-4, the base of TB-500.</p>
-      <h4>A medicine around the world</h4>
-      <p>It became a medicine called Zadaxin, approved in more than 30 countries. It is used for hepatitis B and C, to help the immune system during serious illness, and to help vaccines work better.</p>
-      <h4>Today</h4>
-      <p>It has been given to many thousands of patients over decades, and it is widely used in healthy aging for immune support.</p>` },
-    { id:'how', icon:'⚙️', title:'How it works', children:[
-      { id:'tcells', icon:'🎖️', title:'Training T-cells', body:`
-        <h4>Ready for action</h4>
-        <p>Thymosin Alpha-1 helps young T-cells mature into fighters that can recognise and clear infections. More trained T-cells means a quicker, stronger response.</p>` },
-      { id:'alarm', icon:'🔔', title:'The early warning system', body:`
-        <h4>Spotting trouble sooner</h4>
-        <p>It works on the immune cells that first spot a virus or bacteria and raise the alarm. It helps them sound that alarm faster and more clearly.</p>` },
-      { id:'balance', icon:'⚖️', title:'Balance, not overdrive', body:`
-        <h4>Smart, not wild</h4>
-        <p>It does not simply rev the immune system up. It helps a weak response get stronger and helps an overactive one settle. That balance is why it has been used safely for so long.</p>` }
-    ]},
-    { id:'helps', icon:'✨', title:'What it helps', children:[
-      { id:'infections', icon:'🦠', title:'Fighting infections', body:`
-        <h4>Fewer and shorter</h4>
-        <p>Its main use: helping the body fight off viral and bacterial infections, and recover from them faster.</p>` },
-      { id:'vaccines', icon:'💉', title:'Vaccines working better', body:`
-        <h4>A stronger answer</h4>
-        <p>In older people and people with weaker immune systems, it has been used to help the body respond better to vaccines like the flu shot.</p>` },
-      { id:'aging', icon:'⏳', title:'The aging immune system', body:`
-        <h4>Making up for a smaller thymus</h4>
-        <p>As the thymus shrinks with age, Thymosin Alpha-1 helps make up some of the difference.</p>` },
-      { id:'travel', icon:'✈️', title:'Travel and busy seasons', body:`
-        <h4>Crowds, planes and new places</h4>
-        <p>People use it before travel and through winter, when there are more germs around and less time to be sick.</p>` }
-    ]},
-    { id:'people', icon:'👥', title:'In people', body:`
-      <h4>Decades of human use</h4>
-      <ul>
-        <li>A registered medicine, Zadaxin, in more than 30 countries.</li>
-        <li>Used in people with hepatitis B and C.</li>
-        <li>Used to help older people respond better to the flu vaccine.</li>
-        <li>Given to many thousands of patients, and known for being well tolerated.</li>
-      </ul>
-      <div class="pull">Of your whole protocol, this one has been used as a medicine in people the longest.</div>` },
-    { id:'you', icon:'💚', title:'Why it is for you', body:`
-      <h4>Staying well</h4>
-      <ul>
-        <li><b>Your infection in March.</b> It hit you hard. A stronger immune system helps stop the next one.</li>
-        <li><b>Mexico.</b> Airports, planes and new places mean new germs. This helps your body be ready.</li>
-        <li><b>Your age.</b> At 75 your thymus is much smaller than it was. This gives back some of what it made.</li>
-        <li><b>Everything else.</b> Healing and building strength need a body that is not busy fighting infections.</li>
-      </ul>` },
-    { id:'notice', icon:'📅', title:'What you will notice', body:`
-      <h4>Probably nothing, and that is the point</h4>
-      <p>You are not likely to feel this one working. Its win is what does not happen: a winter without a bad cold or infection, and a trip you enjoy without getting sick.</p>
-      <p>If you do catch something, people often find it is milder and passes faster.</p>
-      <div class="pull">Keep logging how you feel each morning, so Christopher can follow your progress.</div>` },
-    { id:'taken', icon:'💉', title:'How it is taken', body:`
-      <h4>A small shot under the skin</h4>
-      <p>Thymosin Alpha-1 is given as a small shot just under the skin with a very fine, short needle. It is not needed every day.</p>
-      <p>Christopher will prepare it all for you ahead of time and show you exactly how.</p>` }
+  ]}
   ]}
 ]};
 
@@ -5384,10 +6137,10 @@ function p2Log() {
 // Her question lands in the Coach thread, which the reasoning step reads.
 
 
-function p2Tile(c) {
+function p2Tile(c, due) {
   const empty = !c.body && !(c.children && c.children.length);
   return `<button class="p2-tile${c.wide ? ' wide' : ''}${empty ? ' soon' : ''}" onclick="p2Open('${c.id}')">
-    <span class="ic">${c.icon || ''}</span><span class="nm">${c.title}</span>
+    <span class="ic">${c.icon || ''}</span><span class="nm">${c.title}</span>${due ? '<span class="p2-due">' + due + '</span>' : ''}
     <span class="more">${empty ? 'Coming soon' : (c.body ? 'Read' : 'Open')}</span></button>`;
 }
 function p2Render() {
@@ -5397,28 +6150,46 @@ function p2Render() {
   const back = p2Stack.length ? `<button class="p2-back" onclick="p2Back()">‹ Back</button>` : '';
   const crumbs = p2Path();
   const kicker = crumbs.length > 1 ? `<div class="p2-kicker">${crumbs.slice(0, -1).join(' · ')}</div>` : '';
-  const title = p2Stack.length ? `<div class="page-title">${n.title}</div>` : `<div class="page-title">Phase <em>Two</em></div>`;
+  const title = p2Stack.length ? `<div class="page-title">${n.title}</div>` : `<div class="page-title">Phase 3 <em>Mexico</em></div>`;
   let main = '';
   if (n.body) {
     main = `<div class="p2-read">${n.body}</div>`;
   } else if (n.children && n.children.length) {
-    main = `<div class="p2-grid">${n.children.map(p2Tile).join('')}</div>`;
+    main = `<div class="p2-grid">${n.children.filter(p2Shown).map(c => p2Tile(c, p2Stack.length ? '' : p2DueLabel(c.id))).join('')}</div>`;
   } else {
     main = `<div class="p2-read"><p>Christopher is still writing this one. It will be here soon.</p></div>`;
   }
-  const araToday=PENS.find(p=>(p.id==='ara'||p.id==='ara2')&&confirmedPenCourse(p)&&penState(p,localDayStr()).active);
-  const courseToday=id=>PENS.find(p=>(p.id===id||p.id===id+'2')&&confirmedPenCourse(p)&&penState(p,localDayStr()).active)?.id||id;
-  const penMap={bpc157:'bpctb',tb500:'bpctb',ara290:araToday?araToday.id:'ara',motsc:courseToday('mots'),semax:courseToday('semax'),ta1:courseToday('ta1'),thymosin:courseToday('ta1')};
-  const p=PENS.find(p=>p.id===penMap[p2Stack[0]]);
-  const intro=!p2Stack.length?'<div class="p2-read"><p>Why phase two: phase one fixed food, sleep and supplements; phase two adds peptides to repair nerves, gut and muscle.</p><p>A peptide is a short chain of the building blocks of protein. It carries messages between your cells.</p></div>':'';
+  const penMap=p2PenMap();
+  // The box follows the page she is on, at any depth (Wolverine stack, Phase 2 finishing).
+  const p=PENS.find(p=>p.id===penMap[p2Stack[p2Stack.length-1]]);
+  const intro=!p2Stack.length?'<div class="p2-read"><p>Why Phase 3: phase one fixed food, sleep and supplements. Phase two began to repair your nerves, gut and muscle. Phase 3 builds on that, with the peptides below.</p><p>A peptide is a short chain of the building blocks of protein. It carries messages between your cells.</p></div>':'';
   let dose='';
-  if(p && p2Stack.length===1){
+  if(p){
     const st=penState(p,localDayStr());
     const shot=p.days==='blocks'?'Spray':'Injection',doneToday=!!((loadDay().supps||{})[p.id]);
     const flag=st.due?'<p class="pen-needed-banner">'+(doneToday?shot+' done today ✓':shot+' needed today')+'</p>':st.active&&st.next?'<p class="pen-free-banner">No '+shot.toLowerCase()+' today. Next: '+penDate(st.next,true)+'.</p>':'';
     dose='<div class="p2-read" id="peptide-today">'+flag+'<h4>What it is</h4><p>'+p.name+'. '+p.purpose+'</p><h4>How you take it</h4><p>'+(p.days==='blocks'?'A nose spray. Nothing after noon.':'A small shot under your skin, in the pen Christopher prepares for you.')+'</p><h4>Your dose today</h4><p>'+(st.due?st.dose:st.active?'Not due today.' : localDayStr()<p.start?'Your course has not started.':'Your course is finished.')+'</p></div>';
   }
   v.innerHTML = back + kicker + title + intro + dose + main;
+}
+// Which pen each page belongs to. ss31, selank, oxytocin and kpv have none, so no box.
+function p2PenMap(){
+  const araToday=PENS.find(p=>(p.id==='ara'||p.id==='ara2')&&confirmedPenCourse(p)&&penState(p,localDayStr()).active);
+  const courseToday=id=>PENS.find(p=>(p.id===id||p.id===id+'2')&&confirmedPenCourse(p)&&penState(p,localDayStr()).active)?.id||id;
+  return {bpc157:'bpctb',tb500:'bpctb',wolverine:'bpctb',ara290:araToday?araToday.id:'ara',motsc:courseToday('mots'),semax:courseToday('semax'),ta1:courseToday('ta1'),thymosin:courseToday('ta1')};
+}
+// The Phase 2 (finishing) tile shows only while ARA-290 course 2 runs.
+function p2Shown(c){
+  if(c.id!=='finishing')return true;
+  const p=PENS.find(p=>p.id==='ara2');
+  return !!p&&penState(p,localDayStr()).active;
+}
+// Small red label on a root tile when its shot or spray is due today and not yet done.
+function p2DueLabel(id){
+  const p=PENS.find(p=>p.id===p2PenMap()[id==='finishing'?'ara290':id]);
+  if(!p)return '';
+  if(!penState(p,localDayStr()).due||(loadDay().supps||{})[p.id])return '';
+  return p.days==='blocks'?'Spray today':'Shot today';
 }
 try { if (P2_PREVIEW || P2_LIVE) document.getElementById('nav-phase2').style.display = ''; } catch(e) {}
 
