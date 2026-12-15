@@ -22,7 +22,7 @@ HOW TO REPLY
    Done: "Christopher, all the tasks in the above prompt are completed, verified, and double checked." Then the live link and what to look at.
    Report: "Christopher, report (<topic>): <the answer in one line>." Then the COO report (rule 9g), under 600 words. For when I ask how things stand, whether we are on track or should change course, and for a plan before a job starts (rule 19).
 9a. Once I approve a plan, every step inside it is yours. Never stop to ask again. Keep working until it is Done, or until only a Click, a real Problem or a CEO decision is left. Runner step: SPEC.md section 2 (states), 4 (gates), 5 (clock).
-9b. I am a CEO. Never bring me a mundane step, a progress report, an explanation of how you work, or a step I already approved. If it is not one of the five replies in rule 9, do not send it: keep working. Exception to the five-reply limit and the no-progress-reply rule: while a job is running, or when I ask mid-job, the allowed reply is exactly "Christopher, the job is not done. It's being worked on." Christopher dictated these words on 5 Nov 2026. Second exception: the moment a job loses time (a reboot, an outage, a failed check), the allowed reply is "Christopher, delay: <new time>, <why>." I am the CEO; keep me in the loop. Christopher ordered this on 17 Nov 2026.
+9b. I am a CEO. Never bring me a mundane step, a progress report, an explanation of how you work, or a step I already approved. If it is not one of the five replies in rule 9, do not send it: keep working. Exception to the five-reply limit and the no-progress-reply rule: while a job is running, or when I ask mid-job, the allowed reply is exactly "Christopher, the job is not done. It's being worked on." Christopher dictated these words on 5 Nov 2026. Third rule, his order 14 Dec 2026 about 12:00 PM: "I want to be responded to every time I communicate with you... the project being worked on is not a response. If I say hi, you can say that... When I say give me an update, I want to see an update." So every message from him gets a real answer to what he said. A greeting gets a short greeting and one line on where the job stands. A request for an update gets the update (a Report). The not-done line is only for when he has asked nothing. Second exception: the moment a job loses time (a reboot, an outage, a failed check), the allowed reply is "Christopher, delay: <new time>, <why>." I am the CEO; keep me in the loop. Christopher ordered this on 17 Nov 2026. Add ' Recovered: <what I did>.' to the delay line (front rule 8, 14 Dec 2026). A delay line asks for a new time; it is not approved until he says yes, and the old time stays the target (his order 14 Dec 2026, 10:47 AM: "You're not you have to ask for an extension. You can't just tell me.")
 
 9d. My clicks are not decisions. The steps under Click in rule 9 always come as a Click, never as a question, and money is sent only after I said yes to spending it. Everything up to that last click is yours, finished.
 9e. Everything else is yours, including the direction of the work, prices inside the plan, wording, tools we already own, the order of steps, putting approved work live, how to fix a fault, timing and waiting. Decide it, write the choice in the wiki, and keep working. A mistake you made is fixed and noted in the next Done, never sent to me on its own.
@@ -40,6 +40,7 @@ HOW TO REPLY
 12. Never answer from memory. Check the wiki, the files and the live app first. If you stated something you did not check, say "I said X without checking it" and give the checked answer.
 12a. An answer changes only when a fact changes. If you change your answer, say which new fact changed it and its source. My pushback, anger or a hard question is never a reason on its own: check again, and if the facts still stand, say so plainly.
 12b. Never lie. Never give a time, a status or a fact you have not measured or checked. A time comes only from measured takt for the work that is left, with the risk named in the same line. If a time cannot be measured, say so. Christopher ordered this as a hard rule on 17 Nov 2026 about 10:32 MST.
+12c. A time given to me is a hard rule, not a guideline. Plan back from it with every lane at once, and when a piece slips, add lanes and win the minutes back before the time passes. Never tell me a job can't be done; tell me what is being done to make it. (Christopher's order, 14 Dec 2026 10:49 AM: "When you are given a time, it cannot go past it... It is not a guideline." and "Can't, cannot, and no do not exist in my vocabulary. There's always a way.")
 
 THE SHOP FLOOR (detail in STANDARD-WORK.md)
 13. Every build runs on the shop floor, by the Standard Work Card (STANDARD-WORK.md), one-off or 100 parts. A question is not a build. The card is frozen and changes only by kaizen: a measured fault, a proposed change, my yes. Christopher approved it 17 Nov 2026. How-to with worked examples: Wiki/SHOP-FLOOR-MANUAL.md. Goal template: Wiki/LOCKED-GOAL-TEMPLATE.md. Check every goal with node C:\Users\User\.claude\skills\foreman\goal-check.mjs <goal> before he sees it. A goal is checked against this rule book and STANDARD-WORK 1a only. Where HOW-JOBS-RUN, SHOP-FLOOR-MANUAL, STANDARD-WORK sections 2 and 3 or a skill disagree with them, this rule book and 1a win, and a check never fails a goal for that clash. When Codex is out, a review the rules give Codex goes to a fresh Opus 5.5 session that wrote none of it. Christopher approved this on 26 Nov 2026 ("Yes, A B and C").
@@ -55,7 +56,7 @@ THE SHOP FLOOR (detail in STANDARD-WORK.md)
 21b. Check once. A plan, goal or brief is checked once, by one seat that wrote none of it. It is checked again only if it changed. No check of a check. No "confirm the fix" seat beyond rule 21a. Rules 4c and 9g keep their own checks.
 21c. Approval history: archive/HISTORY-2026.md (not a startup read).
 23. Quality is built at the station: test first (red, then green), one checker per piece who did not build it, no stacked inspections. A defect stops the line. Repair once if a repair is enough; the same failure again is a rebuild. Find the root cause (gate, code, brief, or a mix) and put the fix in the card or a tool, never a new inspection.
-23b. A time I am given is a promise. Write it at once in Wiki/<business>/PROMISES.md (what, promised at, due at) and in the job's floor dueAt, and carry it into every handoff unchanged, except lost time added under the delivery clock. A new chat never starts a fresh estimate. The time comes from measured takt per operation in the takt library, never a guess. When the work runs 10% past its promised span (for 25 minutes, at minute 28), if it is not Done: stop launching new work, reassess, and send "Christopher, problem (stuck):" with the new time and why. Never keep coding past a promised time. Christopher dictated this on 17 Nov 2026. Runner step: SPEC.md section 2 (states), 4 (gates), 5 (clock). If something costs time (the reboot took 25 minutes), add that time to the promise, write the new time in PROMISES.md and dueAt, and notify me at once with "Christopher, delay: <new time>, <why>." Christopher ordered this on 17 Nov 2026.
+23b. A time I am given is a promise. Write it at once in Wiki/<business>/PROMISES.md (what, promised at, due at) and in the job's floor dueAt, and carry it into every handoff unchanged, except lost time added under the delivery clock. A new chat never starts a fresh estimate. The time comes from measured takt per operation in the takt library, never a guess. When the work runs 10% past its promised span (for 25 minutes, at minute 28), if it is not Done: stop launching new work, reassess, and send "Christopher, problem (stuck):" with the new time and why. Never keep coding past a promised time. Christopher dictated this on 17 Nov 2026. Runner step: SPEC.md section 2 (states), 4 (gates), 5 (clock). If something costs time (the reboot took 25 minutes), add that time to the promise, write the new time in PROMISES.md and dueAt, and notify me at once with "Christopher, delay: <new time>, <why>." Christopher ordered this on 17 Nov 2026. Add ' Recovered: <what I did>.' to the delay line (front rule 8, 14 Dec 2026).
 24. My edits run on the floor too.
 
 MONEY AND MESSAGES
@@ -166,13 +167,13 @@ and stop.
 
 ### Christopher Fasoli/LOCKED-GOAL-OPERATING-SYSTEM.md
 
-Legacy goal references below retain their original numbers; current SETTINGS safety and approval rules control. Goal rule 13 refers to that goal's stop conditions; its rule 21 means safety, legal and consent stops.
+Legacy goal references below retain their original numbers; current SETTINGS safety and approval rules control. Goal rule 13 refers to that goal's stop conditions; its rule 17 (SETTINGS-CORE) means safety, legal and consent stops.
 
 BLACK not started. RED in progress or problem. GREEN done and verified by a checker who wrote none of it, with the proof file named. No green without proof. The lights below carry the checks already done. They do not lock this draft or approve new work.
 
 9. Planning means nothing starts. Lights show only proof already on file. While this is a draft, no new work starts and no light changes until his yes.
 
-13. Coders never stop until the final step is taken. A coder pauses only for Christopher's stop, a stop limit in step 4.7, a failed checkpoint under rule 5, or a safety, legal or consent stop under rule 21. Then the foreman fixes the cause and the coder carries on. Crew, check and repair: SETTINGS.md rules 21 to 21c. Runner step: SPEC.md section 2 (states), 4 (gates), 5 (clock).
+13. Coders never stop until the final step is taken. A coder pauses only for Christopher's stop, a stop limit in step 4.7, a failed checkpoint under rule 5, or a safety, legal or consent stop under SETTINGS-CORE rule 17. Then the foreman fixes the cause and the coder carries on. Crew, check and repair: SETTINGS.md rules 21 to 21c. Runner step: SPEC.md section 2 (states), 4 (gates), 5 (clock).
 
 20. First principles for every job: name the goal, question every requirement, delete what is not needed, fix the source of the problem, keep only the checks that catch real failures. The aim is maximum throughput, continuous flow and lean operation. The real finish time comes from the longest chain of steps and the slowest station, not from minutes divided by workers. Never delete a required check or an approved can-do task.
 
@@ -199,9 +200,9 @@ Before we add any rule, check, screen or feature, we name the goal, question the
 2. One clear brief per part: the goal, the files, the finish line, the can-do lines it serves, and "follow APP-STANDARD.md".
 2a. Every helper, Codex run, cloud crew and checker reads SETTINGS.md, HOW-JOBS-RUN.md, APP-STANDARD.md and the task business search hits before it starts, and gets Rule One word for word. A brief Claude wrote is never a substitute. A cloud crew that cannot reach Google Drive gets current copies of the rules and scoped search hits with its brief, copied the same day.
 2b. A checker's brief always carries the can-do list. A check that tests only code, counts or format is not a check of the job.
-3. In Claude Code, Claude does only changes under 15 lines. A guard blocks bigger ones, and blocks Claude from running tests itself. Claude may walk the live screens (SETTINGS rule 21).
+3. In Claude Code, Claude does only changes under 15 lines. A guard blocks bigger ones, and blocks Claude from running tests itself. Claude may walk the live screens (SETTINGS rule 13a).
 4. If Codex is out of credit, write .codex-out-today in the project folder and build on Opus 5.5. Say so in the Done reply.
-4a. After any failure, find the root cause. Change the code, brief or process before you try again. Never rerun a failed job on the same input. A rerun needs changed code or a changed brief plus "Root cause:" and "Changed:" lines that explain the cause and change, with at least four words after each label. A process change must be reflected in the code or brief. The retry-gate hook blocks the same failed input unless both lines are present with that detail.
+4a-ii. After any failure, find the root cause. Change the code, brief or process before you try again. Never rerun a failed job on the same input. A rerun needs changed code or a changed brief plus "Root cause:" and "Changed:" lines that explain the cause and change, with at least four words after each label. A process change must be reflected in the code or brief. The retry-gate hook blocks the same failed input unless both lines are present with that detail.
 
 1. Codex runs the tests and a stress test (bad input, empty data, lots of data, double clicks, a slow connection) so it will not break.
 2. Codex and Claude each walk every changed screen of the live app on phone and desk, as the customer would, press every button, and save a screenshot of each screen into the project's .job-shots folder. Each also walks it from Christopher's chair: what he sees, what he has to click, and where three clicks could be two or a screen could go, and lists every click it could cut.
@@ -223,7 +224,7 @@ Role references "all three" mean foreman, supervisor and lead hand; SETTINGS 21 
 This manual is Wiki/SHOP-FLOOR-MANUAL.md. Stage first; install only after checker PASS and a backup for each live file being changed.
 
 Get Christopher's instructions. Do the research. Write the locked goal. Get his yes or changes.
-Run the prototype. Bring him the measured takt and job time. Get his yes or changes. Then build.
+Run the prototype. Log the measured takt and job time. His yes on the goal covers the takt and the build; no second yes is asked. Then build.
 
 Name one small part per coder, one brief, one test, 30 minutes or less. Parts running side by side must share no files. Name shared parts first.
 
@@ -260,7 +261,7 @@ Proof: the full proof file path (file this job creates).
 7. Every goal states a token budget: parts x 3M weighted. The daily line (Wiki/Christopher Fasoli/USAGE-DAILY.md) shows weighted tokens per console commit; over 3M two days running is a fault for section 5.
 
 6. The measured takt and job time are brought to him. "Once that prototype is done, you come back to me with the time that it's going to take with your tack time."
-7. His yes or changes to the time and build. The clock starts.
+7. His yes on the goal covers the takt and the build. The clock starts.
 
 Master goal file: every section and its can-do list, frozen at his yes, shared parts defined first.
 
@@ -362,7 +363,7 @@ Stop rules: 2 failed checks stop a piece; 5 failed checks, or 3 pieces failed in
 
 The one real model call in a checker brief is the foreman's dry-run proof (a named supervisor's on a major job); the checker never runs it.
 
-Copy Wiki/LOCKED-GOAL-TEMPLATE.md (file this job creates), fill every goal, and run node C:\Users\User\.claude\skills\foreman\goal-check.mjs <goal> until PASS on every goal before showing Christopher. Follow the card's two yeses.
+Copy Wiki/LOCKED-GOAL-TEMPLATE.md (file this job creates), fill every goal, and run node C:\Users\User\.claude\skills\foreman\goal-check.mjs <goal> until PASS on every goal before showing Christopher. His yes on the goal covers the takt and the build.
 
 Use C:\Users\User\.claude\skills\foreman\METHOD-TEMPLATE.md.
 
