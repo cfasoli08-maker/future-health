@@ -77,6 +77,17 @@ jobs:
             exit 0
           fi
 
+          # GitHub can start a scheduled run many hours late (14 Dec 2026: the
+          # 7:30 am check started at 1:23 am the next day). Before 7 am in
+          # Kelowna today's 6 am update is not due yet, so yesterday's card is
+          # the right card. No false alarm in the small hours.
+          HOUR=$(TZ=America/Vancouver date +%H)
+          YESTERDAY=$(TZ=America/Vancouver date -d yesterday +%F)
+          if [ "$((10#$HOUR))" -lt 7 ] && [ "$CARD" = "$YESTERDAY" ]; then
+            echo "Before 7 am in Kelowna; today's update is not due yet and yesterday's card is in place. Nothing to do."
+            exit 0
+          fi
+
           echo "::error::MOM'S UPDATE DID NOT RUN TODAY. Her home page still shows the card from $CARD. Nothing wrong was sent to her. The agent on the PC is down, signed out of Claude, or the PC is off. Open a Claude session on the PC and say: fix the Future Health agent."
           exit 1
 
