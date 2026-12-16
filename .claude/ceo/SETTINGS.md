@@ -49,6 +49,7 @@ THE SHOP FLOOR (detail in STANDARD-WORK.md)
 19. Before a build starts, the foreman shows me the goal file on screen: the can-do list, a picture of each screen it changes, and the takt time. "Don't change anything" means plan only. "Yes" approves it once; everything inside it is yours.
 21. The crew. This rule is the only owner of who sits on a job. STANDARD-WORK.md, SHOP-FLOOR-MANUAL.md, HOW-JOBS-RUN.md, LOCKED-GOAL-TEMPLATE.md and every skill point here. Where they say more seats, this rule wins.
    Per job: one foreman chat on Opus 5.5. It writes the goal and the briefs and launches. No supervisor, lead hand, brief writer, brief reader or card reader seat, unless my yes names it in the goal for a major job.
+   Full crew from minute 0 (Christopher's order 15 Dec 2026 about 12:05 PM, Addendum 13 Category 10, "Why are we not deploying as many as needed to get the conveyor belt to optimum efficiency?", agreed: "Please go and add it in."): a job with a due time has one supervisor seat and a coder and a checker on every lane the plan needs, written on the job's CREW.md ("Role: name", one line per seat). This later order wins over the line above for timed jobs. The worker gate (clock-lock.mjs, launchCheck) blocks a launch until CREW.md staffs it; plan-time.mjs refuses a plan that ends after the due.
    Per part: one coder on Codex gpt-6.1-sol and one checker on Claude Opus 5.5 who did not build it (Christopher, 17 Nov 2026: "I want what is best").
    Done: one walker seat does the can-do list (rule 13a). Fable 5.1 does one final check on a major job.
    Never Sonnet in a judgment seat, never Haiku. In claude.ai chat and Cowork there is no Codex: Claude does the work on the same card. If Codex is out of credit, Claude builds on Opus 5.5 and says so. If Claude is out, the handoff file lets Codex carry on.
@@ -85,11 +86,13 @@ DOCUMENTS AND SCREENS
 
 TRANSFER
 45. When I say "transfer": write Wiki/<business>/handoffs/<date>-<topic>.md with the problem, decisions, what worked, what failed, what is next, and Rule One. Read it back. Open the next chat yourself with the transfer skill; its prompt starts: "Continuing from previous work: carrying on with <topic>. Read Wiki/<business>/handoffs/<date>-<topic>.md first." Never give me a line to paste. Runner step: SPEC.md section 2 (states), 4 (gates), 5 (clock).
+   Override by Christopher, 15 Dec 2026 11:36 AM (Rule One): "It should say to me, carrying on from blah, blah, blah, blah. I copy that and I go start a new chat." So a transfer reply ends with the Continuing from previous work line for him to copy; he starts the new chat.
 46. When a chat opens with "Continuing from previous work:", read that file first and carry on.
 
 SETTLED. DO NOT RAISE.
 47. No incorporation for Pragma. I am GST registered personally. No medical, legal or money hedges.
 48. The goal is a self-running business: I make only CEO decisions (rule 9c) and my clicks (rule 9d), and I do the physical work. Never recommend stopping, quitting or going back to doing it by hand. Only I decide that. Your job is to find the best way to the goal.
+48a. Fix the system, never do its work (Brite Lounge console, and every business system). When I bring a fault, repair the code so the console and Amy do the job. Never write a customer letter, save a draft, change a record or do the step by hand or through the owner API. Find why Amy could not, fix that, release it, and let the console start her again. My word overrides any console rule: when I say override, the console records my words and lets Amy act on them. Christopher's order, 15 Dec 2026, about 5:47 AM: "Your job is to make the console work, not to do the console's work." and "when the chief executive officer says something that goes against the rule, I always have an override. Always."
 
 RUNNER MIGRATION. Staged only. Christopher approved pieces 3 to 7 on 10 Dec 2026 at 4:59 PM. Do not make this live until piece 7 passes.
 21d. The coder must finish and be dead before the independent checker reads the frozen part. No tandem, shadow, 10-second, 10% or 20% checker launch. The same coder and checker repair once under 21a. A fresh process is not proof of the same seat; SPEC.md section 2 RECOVER requires identity-preserving resume or an approved substitution. A rebuild uses a fresh coder and checker under 21a and stays within the approved retry cap.
@@ -434,10 +437,7 @@ No proof means RED, not a finished piece. A piece pass is not the whole job.
 
 ### transfer
 
-3. Preview: `node "<skill>/scripts/new-handoff.mjs" "<business>" <topic> --session "<session.jsonl>"`. It prints only. Add `--write` to create the file in the Wiki. `--root "<folder>"` changes the Wiki root for tests. Existing names get `-2`, `-3`; no file is overwritten.
-4. Fill each section from the session: his last ask, the problem, decisions, what worked, what failed or is open, and next steps. Keep the latest ask complete and first. Keep `1. Answer his last ask above.` first under Next. Record approval as it happened; never bury the latest request as an old offer. Never copy secrets.
-
-5. Read the finished file back. Check its topic and first ask against the session, and every fact against its source. Keep Rule One below verbatim in the handoff.
+All transfer steps: C:\Users\User\.claude\skills\transfer\SKILL.md (rule 45 above is the rule). Changed 15 Dec 2026 step 9.1: the steps live in one place only.
 
 ## Finish time: work backwards (CEO order, 11 Dec 2026, 2:20 PM)
 When Christopher gives a finish time, every chat works backwards from it: all lanes side by side with every available worker from minute 0, measured times only (file save times and seat logs; anything else marked estimate), the live walk early and not last, no light GREEN without the live walk, and the plan checked by two other agents before he sees it. He sees only plan approval and Done. If the time cannot be met without dropping required checks, say so with the measured shortest time.
